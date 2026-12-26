@@ -6,26 +6,20 @@
 <title>MiauOS</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,500,1,0">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#000;color:#fff;overflow:hidden}
 .material-symbols-rounded{font-size:34px}
-#bloqueio{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;display:flex;flex-direction:column;align-items:center;padding:22px;text-shadow:0 2px 10px #000;z-index:10;touch-action:none}
-.barra{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:15px}
-.barra .direita{display:flex;align-items:center;gap:6px}
-.barra .material-symbols-rounded{font-size:20px}
-#data{margin-top:64px;font-size:20px}
+#bloqueio,#inicio{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;padding:20px}
+#bloqueio{display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 10px #000;z-index:10;touch-action:none}
+#inicio{display:none;overflow:auto}
+.barra{width:100%;display:flex;justify-content:space-between;font-weight:bold}
+.barra .material-symbols-rounded{font-size:20px;vertical-align:middle}
+#data{margin-top:60px;font-size:20px}
 #horaGrande{font-size:84px;font-weight:bold}
-#desliza{margin-top:auto;font-size:18px}
-#inicio{display:none;position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;padding:18px;overflow:auto}
-#pesquisa{background:rgba(255,255,255,.92);color:#555;border-radius:28px;padding:13px 18px;margin:32px 0 24px;display:flex;gap:8px;align-items:center}
+#desliza{margin-top:auto}
+#pesquisa{background:#fff;color:#555;border-radius:28px;padding:14px;margin:30px 0 24px}
 #apps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;text-align:center;padding-bottom:110px}
-.app{font-size:13px;text-shadow:0 1px 6px #000;cursor:pointer}
+.app{font-size:13px;text-shadow:0 1px 6px #000}
 .icone{width:62px;height:62px;margin:0 auto 6px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff}
 .icone img{width:40px;height:40px}
-#dock{position:fixed;left:16px;right:16px;bottom:16px;background:rgba(255,255,255,.35);border-radius:28px;padding:12px;display:flex;justify-content:space-around}
-#janela{display:none;position:fixed;inset:0;background:#f4f4f8;color:#111;z-index:20;flex-direction:column}
-#topo{display:flex;align-items:center;gap:12px;padding:16px;background:#fff}
-#voltar{border:0;background:#6c4bd8;color:#fff;border-radius:12px;padding:10px 14px;font-size:16px}
-#tituloApp{font-size:24px;font-weight:bold}
-#conteudo{flex:1;overflow:auto;padding:18px}
-input,textarea{width:100%;padding
+#dock{position:fixed;left:16px
