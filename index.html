@@ -2,24 +2,361 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MiauOS</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,500,1,0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff;overflow:hidden}
-.material-symbols-rounded{font-size:34px}
-#bloqueio,#inicio{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;padding:20px}
-#bloqueio{display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 10px #000;z-index:10;touch-action:none}
-#inicio{display:none;overflow:auto}
-.barra{width:100%;display:flex;justify-content:space-between;font-weight:bold}
-.barra .material-symbols-rounded{font-size:20px;vertical-align:middle}
-#data{margin-top:60px;font-size:20px}
-#horaGrande{font-size:84px;font-weight:bold}
-#desliza{margin-top:auto}
-#pesquisa{background:#fff;color:#555;border-radius:28px;padding:14px;margin:30px 0 24px}
-#apps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;text-align:center;padding-bottom:110px}
-.app{font-size:13px;text-shadow:0 1px 6px #000}
-.icone{width:62px;height:62px;margin:0 auto 6px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff}
-.icone img{width:40px;height:40px}
-#dock{position:fixed;left:16px
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+body {
+  background: black;
+  color: white;
+  overflow: hidden;
+}
+.material-symbols-rounded {
+  font-size: 34px;
+}
+#bloqueio {
+  position: fixed;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200");
+  background-size: cover;
+  background-position: center;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: 0 2px 10px black;
+  z-index: 10;
+  touch-action: none;
+}
+#inicio {
+  position: fixed;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200");
+  background-size: cover;
+  background-position: center;
+  padding: 20px;
+  display: none;
+  overflow-y: auto;
+}
+.barra {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+}
+.barra .material-symbols-rounded {
+  font-size: 20px;
+  vertical-align: middle;
+}
+#data {
+  margin-top: 60px;
+  font-size: 20px;
+}
+#horaGrande {
+  font-size: 84px;
+  font-weight: bold;
+}
+#desliza {
+  margin-top: auto;
+  font-size: 18px;
+}
+#pesquisa {
+  background: white;
+  color: #555;
+  border-radius: 28px;
+  padding: 14px;
+  margin: 30px 0 24px 0;
+}
+#apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px 8px;
+  text-align: center;
+  padding-bottom: 110px;
+}
+.app {
+  font-size: 13px;
+  text-shadow: 0 1px 6px black;
+  cursor: pointer;
+}
+.icone {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 6px auto;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+.icone img {
+  width: 40px;
+  height: 40px;
+}
+#dock {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  background: rgba(255,255,255,0.35);
+  border-radius: 28px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-around;
+}
+#janela {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #f4f4f8;
+  color: #111;
+  z-index: 20;
+  flex-direction: column;
+}
+#topo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: white;
+}
+#voltar {
+  border: 0;
+  background: #6c4bd8;
+  color: white;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+#tituloApp {
+  font-size: 24px;
+  font-weight: bold;
+}
+#conteudo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+}
+input, textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ccc;
+  border-radius: 14px;
+  font-size: 17px;
+  margin: 8px 0;
+}
+button.acao {
+  background: #6c4bd8;
+  color: white;
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 18px;
+  margin: 6px 4px;
+}
+iframe {
+  width: 100%;
+  height: 65vh;
+  border: 0;
+  border-radius: 16px;
+  background: white;
+}
+video, img.foto {
+  width: 100%;
+  border-radius: 16px;
+}
+.teclas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.teclas button {
+  padding: 18px;
+  font-size: 22px;
+  border: 0;
+  border-radius: 16px;
+  background: white;
+}
+#visor {
+  font-size: 38px;
+  text-align: right;
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  min-height: 76px;
+}
+.msg {
+  background: white;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 8px 0;
+  max-width: 85%;
+}
+.msg.eu {
+  background: #d9d0ff;
+  margin-left: auto;
+}
+.item {
+  background: white;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+</style>
+</head>
+<body>
+
+<div id="bloqueio">
+  <div class="barra"></div>
+  <div id="data"></div>
+  <div id="horaGrande"></div>
+  <div id="desliza">Desliza pra cima pra desbloquear</div>
+</div>
+
+<div id="inicio">
+  <div class="barra"></div>
+  <div id="pesquisa">Pesquisar no MiauOS</div>
+  <div id="apps"></div>
+  <div id="dock"></div>
+</div>
+
+<div id="janela">
+  <div id="topo">
+    <button id="voltar" onclick="fecharApp()">Voltar</button>
+    <div id="tituloApp"></div>
+  </div>
+  <div id="conteudo"></div>
+</div>
+<script>
+let bloqueio = document.getElementById("bloqueio");
+let inicio = document.getElementById("inicio");
+let janela = document.getElementById("janela");
+let conteudo = document.getElementById("conteudo");
+let tituloApp = document.getElementById("tituloApp");
+
+function barraEstado() {
+  let agora = new Date();
+  let hora = String(agora.getHours()).padStart(2, "0");
+  let minuto = String(agora.getMinutes()).padStart(2, "0");
+  let relogio = hora + ":" + minuto;
+  let rede = "wifi_off";
+  if (navigator.onLine) {
+    rede = "wifi";
+  }
+  let barras = document.querySelectorAll(".barra");
+  barras.forEach(function(barra) {
+    barra.innerHTML =
+      "<span>" + relogio + "</span>" +
+      "<span>" +
+      "<span class='material-symbols-rounded'>" + rede + "</span> " +
+      "<span class='bateria'>--%</span> " +
+      "<span class='material-symbols-rounded iconeBateria'>battery_full</span>" +
+      "</span>";
+  });
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function(bateria) {
+      let nivel = Math.round(bateria.level * 100) + "%";
+      document.querySelectorAll(".bateria").forEach(function(item) {
+        item.textContent = nivel;
+      });
+      let icone = "battery_full";
+      if (bateria.charging) {
+        icone = "battery_charging_full";
+      }
+      document.querySelectorAll(".iconeBateria").forEach(function(item) {
+        item.textContent = icone;
+      });
+    });
+  }
+  let dias = [
+    "domingo",
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado"
+  ];
+  document.getElementById("data").textContent =
+    dias[agora.getDay()] + ", " + agora.getDate() + "/" + (agora.getMonth() + 1);
+  document.getElementById("horaGrande").textContent = relogio;
+}
+
+barraEstado();
+setInterval(barraEstado, 1000);
+
+let comecoY = 0;
+
+function desbloquear() {
+  bloqueio.style.display = "none";
+  inicio.style.display = "block";
+}
+
+bloqueio.addEventListener("touchstart", function(evento) {
+  comecoY = evento.touches[0].clientY;
+});
+
+bloqueio.addEventListener("touchend", function(evento) {
+  let fimY = evento.changedTouches[0].clientY;
+  if (comecoY - fimY > 50) {
+    desbloquear();
+  }
+});
+
+bloqueio.addEventListener("mousedown", function(evento) {
+  comecoY = evento.clientY;
+});
+
+bloqueio.addEventListener("mouseup", function(evento) {
+  if (comecoY - evento.clientY > 50) {
+    desbloquear();
+  }
+});
+
+let listaApps = [
+  ["language", "system", "#2563eb"],
+  ["storefront", "Miau Store", "#16a34a"],
+  ["photo_camera", "Câmera", "#374151"],
+  ["photo_library", "Fotos", "#db2777"],
+  ["music_note", "Música", "#dc2626"],
+  ["play_circle", "Ví
+   function abrirApp(nome) {
+  tituloApp.textContent = nome;
+  janela.style.display = "flex";
+
+  if (nome == "system") {
+    conteudo.innerHTML =
+      "<input id='busca' placeholder='Pesquisar'>" +
+      "<button class='acao' onclick='pesquisar()'>Pesquisar</button>" +
+      "<iframe id='web' src='https://duckduckgo.com'></iframe>";
+  }
+
+  else if (nome == "Miau Store") {
+    conteudo.innerHTML =
+      "<div class='item'><b>Miau Jogo</b>" +
+      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>" +
+      "<div class='item'><b>Miau Desenho</b>" +
+      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>" +
+      "<div class='item'><b>Miau Corrida</b>" +
+      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>";
+  }
+
+  else if (nome == "Câmera") {
+    conteudo.innerHTML =
+      "<video id='cam' autoplay playsinline></video>" +
+      "<button class='acao' onclick='tirarFoto()'>Tirar foto</button>" +
+      "<div id='tirada'></div>";
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(function(stream) {
+        document.getElementById("cam").srcObject = stream;
+      })
+      .catch(function() {
+        conteudo.innerHTML += "<p>Câmera não liberada.</p>";
