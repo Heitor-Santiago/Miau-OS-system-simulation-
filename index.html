@@ -444,22 +444,6 @@ input:focus, textarea:focus{
 </style>
 </head>
 <body>
-  <div id="splash" style="position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s">
-  <img src="MiauOs1.0logo.png" style="width:130px;height:130px;border-radius:28px">
-  <div style="color:#fff;font-family:Arial;font-size:30px;font-weight:bold">MiauOS</div>
-  <div style="width:160px;height:6px;background:#222;border-radius:99px;overflow:hidden">
-    <div id="splashBar" style="width:0;height:100%;background:#2f7bff;border-radius:99px;transition:width 1.4s"></div>
-  </div>
-  <div style="color:#888;font-family:Arial;font-size:13px">Carregando...</div>
-</div>
-<script>
-  requestAnimationFrame(() => document.getElementById('splashBar').style.width = '100%');
-  setTimeout(() => {
-    const s = document.getElementById('splash');
-    s.style.opacity = '0';
-    setTimeout(() => s.remove(), 650);
-  }, 1600);
-</script>
 <div id="phone">
   <div class="screen active" id="lockScreen">
     <div>
