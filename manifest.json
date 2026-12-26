@@ -1,0 +1,25 @@
+{
+  "name": "MiauOS",
+  "short_name": "MiauOS",
+  "description": "MiauOS, o sistema do gatinho",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#6c4bd8",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=192&h=192&fit=crop",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=512&h=512&fit=crop",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
