@@ -2,758 +2,1038 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MiauOS</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6c4bd8">
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+  -webkit-tap-highlight-color:transparent;
 }
-body {
-  background: black;
-  color: white;
-  overflow: hidden;
-  --fundoApp: #f4f4f8;
-  --textoApp: #111111;
-  --cartao: #ffffff;
+body{
+  background:#111;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow:hidden;
 }
-body.escuro {
-  --fundoApp: #16161d;
-  --textoApp: #ffffff;
-  --cartao: #262633;
+#phone{
+  width:100%;
+  max-width:420px;
+  height:100vh;
+  max-height:900px;
+  background:#000;
+  position:relative;
+  overflow:hidden;
 }
-.material-symbols-rounded {
-  font-size: 34px;
+@media(min-width:500px){
+  #phone{
+    height:92vh;
+    border-radius:38px;
+    border:10px solid #222;
+  }
 }
-#bloqueio {
-  position: fixed;
-  inset: 0;
-  background-image: url("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200");
-  background-size: cover;
-  background-position: center;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-shadow: 0 2px 10px black;
-  z-index: 30;
-  touch-action: none;
+.screen{
+  position:absolute;
+  inset:0;
+  display:none;
+  flex-direction:column;
 }
-#inicio {
-  position: fixed;
-  inset: 0;
-  background-image: url("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200");
-  background-size: cover;
-  background-position: center;
-  padding: 20px;
-  display: none;
-  overflow-y: auto;
-  touch-action: none;
+.screen.active{
+  display:flex;
 }
-.barra {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  font-weight: bold;
-  position: relative;
-  z-index: 5;
+#lockScreen{
+  background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=900') center/cover;
+  color:white;
+  align-items:center;
+  justify-content:space-between;
+  padding:60px 20px 40px;
+  text-align:center;
 }
-.barra .material-symbols-rounded {
-  font-size: 20px;
-  vertical-align: middle;
+#lockTime{
+  font-size:72px;
+  font-weight:bold;
+  text-shadow:0 3px 15px rgba(0,0,0,.7);
 }
-#data {
-  margin-top: 60px;
-  font-size: 20px;
+#lockDate{
+  font-size:20px;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);
 }
-#horaGrande {
-  font-size: 84px;
-  font-weight: bold;
+#unlockBtn{
+  background:rgba(255,255,255,.9);
+  color:#333;
+  border:none;
+  padding:16px 34px;
+  border-radius:40px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
 }
-#desliza {
-  margin-top: auto;
-  font-size: 18px;
+#homeScreen{
+  background:linear-gradient(160deg,#6c4bd8,#2b1055 55%,#ff7eb6);
+  color:white;
+  padding:18px;
 }
-#pesquisa {
-  background: white;
-  color: #555;
-  border-radius: 28px;
-  padding: 14px;
-  margin: 30px 0 24px 0;
+#statusBar{
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:18px;
 }
-#apps, #appsGaveta {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px 8px;
-  text-align: center;
-  padding-bottom: 110px;
+#homeClock{
+  font-size:54px;
+  font-weight:bold;
+  cursor:pointer;
 }
-.app {
-  font-size: 13px;
-  text-shadow: 0 1px 6px black;
-  cursor: pointer;
+#homeDate{
+  font-size:17px;
+  opacity:.9;
+  margin-bottom:26px;
 }
-.icone {
-  width: 62px;
-  height: 62px;
-  margin: 0 auto 6px auto;
-  border-radius: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  overflow: hidden;
+#appsGrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px 12px;
 }
-.icone img {
-  width: 40px;
-  height: 40px;
+.appIcon{
+  text-align:center;
+  cursor:pointer;
+  font-size:13px;
 }
-.icone svg {
-  width: 52px;
-  height: 52px;
+.appIcon .icon{
+  width:62px;
+  height:62px;
+  margin:0 auto 6px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 5px 15px rgba(0,0,0,.25);
 }
-#dock {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: 16px;
-  background: rgba(255,255,255,0.35);
-  border-radius: 28px;
-  padding: 12px;
-  display: flex;
-  justify-content: space-around;
-  z-index: 6;
+.appIcon:active .icon{
+  transform:scale(.92);
 }
-#gaveta {
-  position: fixed;
-  inset: 0;
-  background: rgba(20,20,30,0.88);
-  backdrop-filter: blur(14px);
-  padding: 20px;
-  z-index: 15;
-  transform: translateY(105%);
-  transition: transform 0.35s ease;
-  overflow-y: auto;
-  touch-action: none;
+#dock{
+  margin-top:auto;
+  background:rgba(255,255,255,.22);
+  border-radius:28px;
+  padding:12px;
+  display:flex;
+  justify-content:space-around;
 }
-#gaveta.aberta {
-  transform: translateY(0);
+#dock .appIcon .icon{
+  margin-bottom:0;
 }
-#categorias {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 18px 0 22px 0;
-  padding-bottom: 6px;
+.appScreen{
+  background:#f4f4f8;
+  color:#222;
 }
-.categoria {
-  background: rgba(255,255,255,0.25);
-  color: white;
-  border: 0;
-  border-radius: 20px;
-  padding: 9px 16px;
-  white-space: nowrap;
-  font-size: 15px;
+.appHeader{
+  background:#6c4bd8;
+  color:white;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-size:22px;
+  font-weight:bold;
 }
-.categoria.escolhida {
-  background: white;
-  color: #222;
-  font-weight: bold;
+.backBtn{
+  background:rgba(255,255,255,.25);
+  color:white;
+  border:none;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
 }
-#janela {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: var(--fundoApp);
-  color: var(--textoApp);
-  z-index: 20;
-  flex-direction: column;
+.appBody{
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
 }
-#janela.abrindo {
-  animation: abrirApp 0.28s ease;
+.card{
+  background:white;
+  border-radius:20px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
 }
-#janela.fechando {
-  animation: fecharAppAnim 0.25s ease forwards;
+.bigBtn{
+  width:100%;
+  border:none;
+  background:#6c4bd8;
+  color:white;
+  padding:15px;
+  border-radius:16px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
 }
-@keyframes abrirApp {
-  from { opacity: 0; transform: scale(0.88) translateY(40px); border-radius: 40px; }
-  to { opacity: 1; transform: scale(1) translateY(0); border-radius: 0; }
+input, textarea{
+  width:100%;
+  border:2px solid #ddd;
+  border-radius:14px;
+  padding:13px;
+  font-size:16px;
+  outline:none;
 }
-@keyframes fecharAppAnim {
-  from { opacity: 1; transform: scale(1) translateY(0); }
-  to { opacity: 0; transform: scale(0.88) translateY(40px); }
+input:focus, textarea:focus{
+  border-color:#6c4bd8;
 }
-#topo {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 16px;
-  background: var(--cartao);
-  color: var(--textoApp);
+#storeSearch{
+  margin-bottom:14px;
 }
-#voltar {
-  border: 0;
-  background: #6c4bd8;
-  color: white;
-  border-radius: 12px;
-  padding: 10px 14px;
+.gameCard{
+  background:white;
+  border-radius:20px;
+  padding:14px;
+  margin-bottom:14px;
+  display:flex;
+  gap:14px;
+  align-items:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
 }
-#tituloApp {
-  font-size: 24px;
-  font-weight: bold;
+.gameIcon{
+  width:68px;
+  height:68px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:38px;
+  flex-shrink:0;
 }
-#conteudo {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px;
+.gameInfo{
+  flex:1;
+  min-width:0;
 }
-input, textarea, select {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #ccc;
-  border-radius: 14px;
-  font-size: 17px;
-  margin: 8px 0;
-  background: var(--cartao);
-  color: var(--textoApp);
+.gameName{
+  font-size:18px;
+  font-weight:bold;
 }
-button.acao {
-  background: #6c4bd8;
-  color: white;
-  border: 0;
-  border-radius: 14px;
-  padding: 13px 18px;
-  margin: 6px 4px;
-  font-size: 16px;
+.gameDesc{
+  font-size:13px;
+  color:#777;
+  margin-top:3px;
 }
-iframe {
-  width: 100%;
-  height: 58vh;
-  border: 0;
-  border-radius: 16px;
-  background: white;
+.gameStars{
+  font-size:13px;
+  color:#f5a623;
+  margin-top:4px;
 }
-video, img.foto {
-  width: 100%;
-  border-radius: 16px;
+.installBtn{
+  border:none;
+  background:#22b573;
+  color:white;
+  padding:11px 16px;
+  border-radius:24px;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+  flex-shrink:0;
 }
-.teclas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+.installBtn.open{
+  background:#6c4bd8;
 }
-.teclas button {
-  padding: 18px;
-  font-size: 22px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--cartao);
-  color: var(--textoApp);
+#modalBg{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  z-index:50;
 }
-#visor {
-  font-size: 38px;
-  text-align: right;
-  background: var(--cartao);
-  padding: 18px;
-  border-radius: 16px;
-  margin-bottom: 12px;
-  min-height: 76px;
+#modalBg.show{
+  display:flex;
 }
-.msg {
-  background: var(--cartao);
-  border-radius: 16px;
-  padding: 12px;
-  margin: 8px 0;
-  max-width: 85%;
+#modalBox{
+  background:white;
+  border-radius:26px;
+  padding:26px;
+  text-align:center;
+  width:100%;
 }
-.msg.eu {
-  background: #6c4bd8;
-  color: white;
-  margin-left: auto;
+#modalIcon{
+  font-size:60px;
+  margin-bottom:10px;
 }
-.item, .opcao {
-  background: var(--cartao);
-  color: var(--textoApp);
-  border-radius: 16px;
-  padding: 14px;
-  margin: 10px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+#modalTitle{
+  font-size:21px;
+  font-weight:bold;
+  margin-bottom:10px;
 }
-.secao {
-  margin: 22px 4px 4px 4px;
-  font-weight: bold;
-  opacity: 0.65;
+#modalText{
+  color:#555;
+  font-size:15px;
+  line-height:1.5;
 }
-.interruptor {
-  width: 54px;
-  min-width: 54px;
-  height: 31px;
-  background: #bbbbbb;
-  border-radius: 20px;
-  position: relative;
-  cursor: pointer;
+#authorizeBtn{
+  width:100%;
+  border:none;
+  background:#22b573;
+  color:white;
+  padding:15px;
+  border-radius:16px;
+  font-size:17px;
+  font-weight:bold;
+  margin-top:18px;
+  cursor:pointer;
 }
-.interruptor::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 25px;
-  height: 25px;
-  background: white;
-  border-radius: 50%;
-  transition: left 0.2s;
+#cancelBtn{
+  width:100%;
+  border:none;
+  background:#eee;
+  color:#333;
+  padding:14px;
+  border-radius:16px;
+  font-size:16px;
+  font-weight:bold;
+  margin-top:10px;
+  cursor:pointer;
 }
-.interruptor.ligado {
-  background: #22c55e;
+.photoGrid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
 }
-.interruptor.ligado::after {
-  left: 26px;
+.photoGrid img{
+  width:100%;
+  height:110px;
+  object-fit:cover;
+  border-radius:12px;
 }
-.noticia {
-  background: var(--cartao);
-  border-radius: 18px;
-  padding: 16px;
-  margin: 12px 0;
+#calcDisplay{
+  background:#222;
+  color:white;
+  font-size:42px;
+  text-align:right;
+  padding:24px 18px;
+  border-radius:20px;
+  margin-bottom:14px;
+  overflow:hidden;
 }
-.noticia h3 {
-  margin-bottom: 6px;
+.calcGrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
 }
-.barraNavegador {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.calcBtn{
+  border:none;
+  background:white;
+  padding:20px 0;
+  border-radius:16px;
+  font-size:22px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.08);
 }
-.barraNavegador button {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--cartao);
-  color: var(--textoApp);
-  font-size: 24px;
+.calcBtn.op{
+  background:#6c4bd8;
+  color:white;
 }
-.barraNavegador input {
-  flex: 1;
+.calcBtn.equal{
+  background:#22b573;
+  color:white;
 }
-.papeis {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+.settingRow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid #eee;
+  font-size:16px;
 }
-.papel {
-  height: 170px;
-  border-radius: 18px;
-  background-size: cover;
-  background-position: center;
-  border: 4px solid transparent;
+.switch{
+  width:54px;
+  height:30px;
+  border-radius:20px;
+  background:#ccc;
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
 }
-.papel.escolhido {
-  border-color: #6c4bd8;
+.switch::after{
+  content:'';
+  position:absolute;
+  width:24px;
+  height:24px;
+  background:white;
+  border-radius:50%;
+  top:3px;
+  left:3px;
+  transition:.2s;
 }
-.progresso {
-  height: 14px;
-  background: #dddddd;
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 10px 0;
+.switch.on{
+  background:#22b573;
 }
-.progresso div {
-  height: 100%;
-  background: #6c4bd8;
+.switch.on::after{
+  left:27px;
+}
+#toast{
+  position:absolute;
+  left:50%;
+  bottom:34px;
+  transform:translateX(-50%) translateY(90px);
+  background:#222;
+  color:white;
+  padding:14px 22px;
+  border-radius:30px;
+  font-size:15px;
+  font-weight:bold;
+  z-index:60;
+  transition:.3s;
+  white-space:nowrap;
+}
+#toast.show{
+  transform:translateX(-50%) translateY(0);
+}
+.wallpaperRow{
+  display:flex;
+  gap:10px;
+}
+.wallpaperRow div{
+  flex:1;
+  height:90px;
+  border-radius:16px;
+  cursor:pointer;
+}
+.noteItem{
+  background:#fff8c9;
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:12px;
+  font-size:16px;
+  word-break:break-word;
+}
+.siteGrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-bottom:14px;
+}
+.siteIcon{
+  text-align:center;
+  cursor:pointer;
+  font-size:12px;
+}
+.siteIcon div{
+  width:58px;
+  height:58px;
+  margin:0 auto 5px;
+  background:white;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  box-shadow:0 3px 10px rgba(0,0,0,.1);
 }
 </style>
 </head>
 <body>
-
-<div id="bloqueio">
-  <div class="barra"></div>
-  <div id="data"></div>
-  <div id="horaGrande"></div>
-  <div id="desliza">Desliza pra cima pra desbloquear</div>
-</div>
-
-<div id="inicio">
-  <div class="barra"></div>
-  <div id="pesquisa">Pesquisar no MiauOS</div>
-  <div id="apps"></div>
-  <div id="dock"></div>
-</div>
-
-<div id="gaveta">
-  <div class="barra"></div>
-  <div id="categorias"></div>
-  <div id="appsGaveta"></div>
-</div>
-
-<div id="janela">
-  <div id="topo">
-    <button id="voltar" onclick="fecharApp()">Voltar</button>
-    <div id="tituloApp"></div>
+<div id="phone">
+  <div class="screen active" id="lockScreen">
+    <div>
+      <div id="lockTime">00:00</div>
+      <div id="lockDate">MiauOS</div>
+    </div>
+    <div>
+      <div style="font-size:54px;margin-bottom:12px;">😸</div>
+      <button id="unlockBtn" onclick="unlock()">Desbloquear</button>
+    </div>
   </div>
-  <div id="conteudo"></div>
+  <div class="screen" id="homeScreen">
+    <div id="statusBar">
+      <span id="statusTime">00:00</span>
+      <span>📶 🔋 100%</span>
+    </div>
+    <div id="homeClock">00:00</div>
+    <div id="homeDate">MiauOS</div>
+    <div id="appsGrid"></div>
+    <div id="dock"></div>
+  </div>
+  <div class="screen appScreen" id="appScreen">
+    <div class="appHeader">
+      <button class="backBtn" onclick="goHome()">←</button>
+      <span id="appTitle">App</span>
+    </div>
+    <div class="appBody" id="appBody"></div>
+  </div>
+  <div id="modalBg">
+    <div id="modalBox">
+      <div id="modalIcon">🐾</div>
+      <div id="modalTitle">Autorizar a Miau Store?</div>
+      <div id="modalText"></div>
+      <button id="authorizeBtn" onclick="authorizeInstall()">Autorizar e baixar</button>
+      <button id="cancelBtn" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+  <div id="toast">Miau!</div>
 </div>
-
 <script>
-let bloqueio = document.getElementById("bloqueio");
-let inicio = document.getElementById("inicio");
-let gaveta = document.getElementById("gaveta");
-let janela = document.getElementById("janela");
-let conteudo = document.getElementById("conteudo");
-let tituloApp = document.getElementById("tituloApp");
-
-let logoSaturno =
-  "<svg viewBox='0 0 100 100'>" +
-  "<circle cx='50' cy='50' r='24' fill='white'></circle>" +
-  "<ellipse cx='50' cy='54' rx='44' ry='13' fill='none' stroke='white' stroke-width='7' transform='rotate(-18 50 54)'></ellipse>" +
-  "</svg>";
-
-let logoBolsaGato =
-  "<svg viewBox='0 0 100 100'>" +
-  "<path d='M22 34 L78 34 L84 88 L16 88 Z' fill='white'></path>" +
-  "<path d='M36 34 C36 14 64 14 64 34' fill='none' stroke='white' stroke-width='7'></path>" +
-  "<circle cx='50' cy='62' r='15' fill='#16a34a'></circle>" +
-  "<path d='M39 54 L36 42 L47 49 Z' fill='#16a34a'></path>" +
-  "<path d='M61 54 L64 42 L53 49 Z' fill='#16a34a'></path>" +
-  "<circle cx='45' cy='61' r='2.4' fill='white'></circle>" +
-  "<circle cx='55' cy='61' r='2.4' fill='white'></circle>" +
-  "</svg>";
-
-function barraEstado() {
-  let agora = new Date();
-  let hora = String(agora.getHours()).padStart(2, "0");
-  let minuto = String(agora.getMinutes()).padStart(2, "0");
-  let relogio = hora + ":" + minuto;
-  let rede = "wifi_off";
-  if (navigator.onLine) {
-    rede = "wifi";
-  }
-  document.querySelectorAll(".barra").forEach(function(barra) {
-    barra.innerHTML =
-      "<span>" + relogio + "</span>" +
-      "<span>" +
-      "<span class='material-symbols-rounded'>" + rede + "</span> " +
-      "<span class='bateria'>--%</span> " +
-      "<span class='material-symbols-rounded iconeBateria'>battery_full</span>" +
-      "</span>";
-  });
-  if (navigator.getBattery) {
-    navigator.getBattery().then(function(bateria) {
-      document.querySelectorAll(".bateria").forEach(function(item) {
-        item.textContent = Math.round(bateria.level * 100) + "%";
-      });
-      document.querySelectorAll(".iconeBateria").forEach(function(item) {
-        if (bateria.charging) {
-          item.textContent = "battery_charging_full";
-        } else {
-          item.textContent = "battery_full";
-        }
-      });
-    });
-  }
-  let dias = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
-  document.getElementById("data").textContent =
-    dias[agora.getDay()] + ", " + agora.getDate() + "/" + (agora.getMonth() + 1);
-  document.getElementById("horaGrande").textContent = relogio;
-}
-barraEstado();
-setInterval(barraEstado, 1000);
-
-function desbloquear() {
-  bloqueio.style.display = "none";
-  inicio.style.display = "block";
-}
-
-function deslizar(elemento, paraCima, paraBaixo) {
-  let comeco = 0;
-  elemento.addEventListener("touchstart", function(e) {
-    comeco = e.touches[0].clientY;
-  });
-  elemento.addEventListener("touchend", function(e) {
-    let fim = e.changedTouches[0].clientY;
-    if (comeco - fim > 45 && paraCima) paraCima();
-    if (fim - comeco > 45 && paraBaixo) paraBaixo();
-  });
-  elemento.addEventListener("mousedown", function(e) {
-    comeco = e.clientY;
-  });
-  elemento.addEventListener("mouseup", function(e) {
-    if (comeco - e.clientY > 45 && paraCima) paraCima();
-    if (e.clientY - comeco > 45 && paraBaixo) paraBaixo();
-  });
-}
-
-deslizar(bloqueio, desbloquear, null);
-bloqueio.addEventListener("click", desbloquear);
-deslizar(inicio, function() {
-  gaveta.classList.add("aberta");
-}, null);
-deslizar(gaveta, null, function() {
-  gaveta.classList.remove("aberta");
-});
-
-let listaApps = [
-  ["saturno", "system", "#1d4ed8", "Internet"],
-  ["bolsa", "Miau Store", "#16a34a", "Loja"],
-  ["photo_camera", "Câmera", "#374151", "Foto"],
-  ["photo_library", "Fotos", "#db2777", "Foto"],
-  ["music_note", "Música", "#dc2626", "Música"],
-  ["play_circle", "Vídeos", "#7c3aed", "Vídeo"],
-  ["map", "Mapas", "#059669", "Internet"],
-  ["partly_cloudy_day", "Tempo", "#0284c7", "Utilidades"],
-  ["schedule", "Relógio", "#111827", "Utilidades"],
-  ["calculate", "Calculadora", "#ea580c", "Utilidades"],
-  ["sticky_note_2", "Notas", "#ca8a04", "Utilidades"],
-  ["settings", "Ajustes", "#4b5563", "Sistema"],
-  ["call", "Telefone", "#16a34a", "Comunicação"],
-  ["chat", "Mensagens", "#2563eb", "Comunicação"]
+var apps = [
+  {id:'store', name:'Miau Store', icon:'🛍️'},
+  {id:'photos', name:'Fotos', icon:'🖼️'},
+  {id:'notes', name:'Notas', icon:'📝'},
+  {id:'calc', name:'Calculadora', icon:'🧮'},
+  {id:'clock', name:'Relógio', icon:'⏰'},
+  {id:'music', name:'Música', icon:'🎵'},
+  {id:'camera', name:'Câmera', icon:'📷'},
+  {id:'settings', name:'Ajustes', icon:'⚙️'},
+  {id:'weather', name:'Tempo', icon:'☀️'},
+  {id:'calendar', name:'Calendário', icon:'📅'},
+  {id:'messages', name:'Mensagens', icon:'💬'},
+  {id:'browser', name:'Internet', icon:'🌐'}
 ];
-
-function criarIcone(app) {
-  let botao = document.createElement("div");
-  botao.className = "app";
-  let desenho = "";
-  if (app[0] == "saturno") {
-    desenho = logoSaturno;
-  } else if (app[0] == "bolsa") {
-    desenho = logoBolsaGato;
-  } else {
-    desenho = "<span class='material-symbols-rounded'>" + app[0] + "</span>";
-  }
-  botao.innerHTML =
-    "<div class='icone' style='background:" + app[2] + "'>" + desenho + "</div>" + app[1];
-  botao.onclick = function() {
-    gaveta.classList.remove("aberta");
-    abrirApp(app[1]);
-  };
-  return botao;
-}
-
-let areaApps = document.getElementById("apps");
-listaApps.slice(0, 12).forEach(function(app) {
-  areaApps.appendChild(criarIcone(app));
-});
-
-let appsGoogle = [
-  ["Google", "google", "https://www.google.com"],
-  ["Chrome", "googlechrome", "https://www.google.com"],
-  ["YouTube", "youtube", "https://www.youtube.com"],
-  ["Gmail", "gmail", "https://mail.google.com"]
+var games = [
+  {name:'Minecraft', desc:'Construa mundos de blocos', icon:'⛏️', color:'#b8e6b8', stars:'★★★★★', pkg:'com.mojang.minecraftpe'},
+  {name:'Roblox', desc:'Milhões de mundos pra jogar', icon:'🧱', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.roblox.client'},
+  {name:'Among Us', desc:'Descubra quem é o impostor', icon:'🚀', color:'#d6d6ff', stars:'★★★★☆', pkg:'com.innersloth.spacemafia'},
+  {name:'Subway Surfers', desc:'Corra pelos trilhos do trem', icon:'🛹', color:'#ffe9b8', stars:'★★★★★', pkg:'com.kiloo.subwaysurf'},
+  {name:'Candy Crush', desc:'Combine os docinhos', icon:'🍬', color:'#ffd6f2', stars:'★★★★☆', pkg:'com.king.candycrushsaga'},
+  {name:'Free Fire', desc:'Batalha com os amigos', icon:'🔥', color:'#ffe0b8', stars:'★★★★☆', pkg:'com.dts.freefireth'},
+  {name:'Brawl Stars', desc:'Lutas rápidas em equipe', icon:'⭐', color:'#fff3b8', stars:'★★★★★', pkg:'com.supercell.brawlstars'},
+  {name:'Clash Royale', desc:'Cartas e torres', icon:'👑', color:'#c9e7ff', stars:'★★★★☆', pkg:'com.supercell.clashroyale'},
+  {name:'Pou', desc:'Cuide do seu bichinho', icon:'👽', color:'#e2ffd6', stars:'★★★★☆', pkg:'me.pou.app'},
+  {name:'Talking Tom 2', desc:'O gatinho que repete tudo', icon:'🐱', color:'#d6f5ff', stars:'★★★★☆', pkg:'com.outfit7.talkingtom2free'},
+  {name:'Hill Climb Racing', desc:'Dirija pelas montanhas', icon:'🚙', color:'#d9ffd6', stars:'★★★★★', pkg:'com.fingersoft.hillclimb'},
+  {name:'Geometry Dash', desc:'Pule no ritmo da música', icon:'🔷', color:'#d6e4ff', stars:'★★★★★', pkg:'com.robtopx.geometryjumplite'},
+  {name:'Plants vs Zombies 2', desc:'Defenda o jardim', icon:'🌻', color:'#e8ffd6', stars:'★★★★☆', pkg:'com.ea.game.pvz2_row'},
+  {name:'Temple Run 2', desc:'Fuja do templo', icon:'🏃', color:'#ffe6cc', stars:'★★★★☆', pkg:'com.imangi.templerun2'},
+  {name:'8 Ball Pool', desc:'Sinuca com amigos', icon:'🎱', color:'#d6ffd9', stars:'★★★★☆', pkg:'com.miniclip.eightballpool'},
+  {name:'WhatsApp', desc:'Conversar com todo mundo', icon:'💬', color:'#d6ffd9', stars:'★★★★★', pkg:'com.whatsapp'},
+  {name:'YouTube', desc:'Vídeos de gatinhos', icon:'▶️', color:'#ffd6d6', stars:'★★★★★', pkg:'com.google.android.youtube'},
+  {name:'Instagram', desc:'Fotos e vídeos', icon:'📸', color:'#ffd6f2', stars:'★★★★☆', pkg:'com.instagram.android'},
+  {name:'TikTok', desc:'Vídeos curtinhos', icon:'🎵', color:'#e6e6e6', stars:'★★★★☆', pkg:'com.zhiliaoapp.musically'},
+  {name:'Spotify', desc:'Músicas pra ouvir', icon:'🎧', color:'#d6ffd9', stars:'★★★★★', pkg:'com.spotify.music'},
+  {name:'Netflix', desc:'Filmes e desenhos', icon:'🍿', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.netflix.mediaclient'},
+  {name:'Telegram', desc:'Mensagens rápidas', icon:'✈️', color:'#d6f0ff', stars:'★★★★★', pkg:'org.telegram.messenger'},
+  {name:'Facebook', desc:'Rede social', icon:'👍', color:'#d6e4ff', stars:'★★★★☆', pkg:'com.facebook.katana'},
+  {name:'Clash of Clans', desc:'Construa sua vila', icon:'🏰', color:'#fff3b8', stars:'★★★★★', pkg:'com.supercell.clashofclans'},
+  {name:'Pokémon GO', desc:'Capture pokémons na rua', icon:'🔴', color:'#ffe0b8', stars:'★★★★☆', pkg:'com.nianticlabs.pokemongo'},
+  {name:'Angry Birds 2', desc:'Estilingue nos porquinhos', icon:'🐦', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.rovio.baba'},
+  {name:'Fruit Ninja', desc:'Corte as frutas', icon:'🍉', color:'#d6ffd9', stars:'★★★★☆', pkg:'com.halfbrick.fruitninjafree'},
+  {name:'Jetpack Joyride', desc:'Voe com a mochila a jato', icon:'🚀', color:'#d6e4ff', stars:'★★★★★', pkg:'com.halfbrick.jetpackjoyride'},
+  {name:'Asphalt 9', desc:'Corrida de carros', icon:'🏎️', color:'#e6e6e6', stars:'★★★★★', pkg:'com.gameloft.android.ANMP.GloftA9HM'},
+  {name:'FIFA Mobile', desc:'Futebol no celular', icon:'⚽', color:'#d6ffd9', stars:'★★★★☆', pkg:'com.ea.gp.fifamobile'},
+  {name:'eFootball', desc:'Futebol com os craques', icon:'🥅', color:'#d6e4ff', stars:'★★★★☆', pkg:'jp.konami.pesam'},
+  {name:'Call of Duty Mobile', desc:'Jogo de tiro', icon:'🎯', color:'#e6e6e6', stars:'★★★★★', pkg:'com.activision.callofduty.shooter'},
+  {name:'PUBG Mobile', desc:'Batalha real', icon:'🪖', color:'#fff3b8', stars:'★★★★☆', pkg:'com.tencent.ig'},
+  {name:'Genshin Impact', desc:'Aventura gigante', icon:'🌟', color:'#e6d6ff', stars:'★★★★★', pkg:'com.miHoYo.GenshinImpact'},
+  {name:'Stumble Guys', desc:'Corrida maluca', icon:'🏃', color:'#ffd6f2', stars:'★★★★☆', pkg:'com.kitkagames.fallbuddies'},
+  {name:'Toca Life World', desc:'Monte sua historinha', icon:'🏠', color:'#ffe9b8', stars:'★★★★★', pkg:'com.tocaboca.tocalifeworld'},
+  {name:'My Talking Angela 2', desc:'Cuide da gatinha Angela', icon:'🐱', color:'#ffd6f2', stars:'★★★★☆', pkg:'com.outfit7.mytalkingangela2'},
+  {name:'PK XD', desc:'Mundo pra brincar', icon:'🌈', color:'#e6d6ff', stars:'★★★★☆', pkg:'com.movile.playkids.pkxd'},
+  {name:'Zepeto', desc:'Crie seu bonequinho', icon:'🧑', color:'#ffe9b8', stars:'★★★★☆', pkg:'me.zepeto.main'},
+  {name:'Ludo King', desc:'Jogo de tabuleiro', icon:'🎲', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.ludo.king'},
+  {name:'Uno', desc:'Jogo de cartas', icon:'🃏', color:'#fff3b8', stars:'★★★★☆', pkg:'com.matteljv.uno'},
+  {name:'Chess.com', desc:'Xadrez com o mundo', icon:'♟️', color:'#e6e6e6', stars:'★★★★★', pkg:'com.chess'},
+  {name:'Duolingo', desc:'Aprenda inglês brincando', icon:'🦉', color:'#d6ffd9', stars:'★★★★★', pkg:'com.duolingo'},
+  {name:'CapCut', desc:'Editar vídeos', icon:'✂️', color:'#e6e6e6', stars:'★★★★★', pkg:'com.lemon.lvoverseas'},
+  {name:'Canva', desc:'Fazer desenhos e cartazes', icon:'🎨', color:'#e6d6ff', stars:'★★★★★', pkg:'com.canva.editor'},
+  {name:'Google Fotos', desc:'Suas fotos guardadas', icon:'🌼', color:'#fff3b8', stars:'★★★★☆', pkg:'com.google.android.apps.photos'},
+  {name:'Gmail', desc:'Seu e-mail', icon:'✉️', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.google.android.gm'},
+  {name:'Google Maps', desc:'Mapa de verdade', icon:'🗺️', color:'#d6ffd9', stars:'★★★★★', pkg:'com.google.android.apps.maps'},
+  {name:'Chrome', desc:'Internet', icon:'🌐', color:'#d6e4ff', stars:'★★★★★', pkg:'com.android.chrome'},
+  {name:'Sonic Dash', desc:'Corra com o Sonic', icon:'💙', color:'#d6e4ff', stars:'★★★★☆', pkg:'com.sega.sonicdash'},
+  {name:'Super Mario Run', desc:'Pule com o Mario', icon:'🍄', color:'#ffd6d6', stars:'★★★★☆', pkg:'com.nintendo.zara'},
+  {name:'Crossy Road', desc:'Atravesse a rua', icon:'🐔', color:'#d6ffd9', stars:'★★★★☆', pkg:'com.yodo1.crossyroad'},
+  {name:'Cut the Rope', desc:'Alimente o Om Nom', icon:'🍬', color:'#d6ffd9', stars:'★★★★★', pkg:'com.zeptolab.ctr.ads'},
+  {name:'Bad Piggies', desc:'Monte carrinhos', icon:'🐷', color:'#d6ffd9', stars:'★★★★☆', pkg:'com.rovio.BadPiggies'},
+  {name:'Shadow Fight 2', desc:'Luta de sombras', icon:'🥷', color:'#e6e6e6', stars:'★★★★★', pkg:'com.nekki.shadowfight'},
+  {name:'Terraria', desc:'Explore e construa', icon:'🌳', color:'#d6ffd9', stars:'★★★★★', pkg:'com.and.games505.TerrariaPaid'},
+  {name:'Stardew Valley', desc:'Cuide da fazendinha', icon:'🌾', color:'#fff3b8', stars:'★★★★★', pkg:'com.chucklefish.stardewvalley'},
+  {name:'Talking Ben', desc:'O cachorro cientista', icon:'🐶', color:'#ffe9b8', stars:'★★★★☆', pkg:'com.outfit7.talkingben'},
+  {name:'Neko Atsume', desc:'Colecione gatinhos', icon:'🐈', color:'#ffe9b8', stars:'★★★★★', pkg:'jp.co.hit_point.nekoatsume'},
+  {name:'KleptoCats', desc:'Gatinhos ladrõezinhos', icon:'😼', color:'#e6d6ff', stars:'★★★★☆', pkg:'com.hyperbeard.kleptocats'}
 ];
-appsGoogle.forEach(function(app) {
-  let botao = document.createElement("div");
-  botao.className = "app";
-  botao.innerHTML =
-    "<div class='icone' style='background:white'>" +
-    "<img src='https://cdn.simpleicons.org/" + app[1] + "'></div>" + app[0];
-  botao.onclick = function() {
-    window.open(app[2], "_blank");
+var frasesDoGatinho = [
+  'Miau! 😸',
+  'Ronron ronron...',
+  'Hora da soneca 💤',
+  'Quero leitinho 🥛',
+  'Patinha na tela 🐾',
+  'Você é meu humano favorito',
+  'Vamos brincar?',
+  'A Miau Store é a melhor loja',
+  'MiauOS é o melhor sistema',
+  'Peixinho, cadê você? 🐟',
+  'Bolinha de lã, minha favorita 🧶',
+  'Solzinho na janela ☀️',
+  'Caixa de papelão é minha casa 📦',
+  'Não me acorda, tô dormindo',
+  'Miau miau miau!',
+  'Olha, uma borboleta 🦋',
+  'Quero carinho na cabecinha',
+  'Hora de arranhar o sofá',
+  'Meu rabinho tá feliz',
+  'Você baixou um jogo novo?',
+  'Abre a Miau Store pra mim',
+  'Hoje tá um dia de gatinho',
+  'Ronronando de alegria',
+  'Miau pra você também',
+  'Gatinho programador 💻',
+  'Eu fiz o MiauOS com você',
+  'Mil linhas de código, uau!',
+  'Aplicação de verdade, viu?',
+  'Ícone na tela inicial 😸',
+  'Sem barra do navegador',
+  'Igual aplicativo de verdade',
+  'Autorizou? Então baixa!',
+  'Play Store, lá vamos nós',
+  'Jogo instalado no celular real',
+  'Botão virou Abrir 🎮',
+  'Que jogo você vai abrir?',
+  'Minecraft ou Roblox?',
+  'Eu voto no Talking Tom',
+  'Ele é gatinho igual eu',
+  'MiauOS versão um ponto zero',
+  'Feito pelo Heitor 😸',
+  'O melhor programador',
+  'GitHub é minha casinha',
+  'Commit changes, salvou!',
+  'Manifest prontinho',
+  'PWABuilder, transforma aí',
+  'APK chegando 🐾',
+  'Instala no celular de verdade',
+  'Tela cheia, que bonito',
+  'Papel de parede roxinho 💜',
+  'Hora certa do celular',
+  'Calculadora faz miau',
+  'Nota salva no caderninho',
+  'Foto de gatinho nas Fotos',
+  'Música de ronronar 🎵',
+  'Câmera, sorria! 📸',
+  'Tempo ensolarado hoje',
+  'Mensagem do cachorrinho',
+  'Au au pra ele também',
+  'Coelhinho pula pula 🐰',
+  'Todo mundo no MiauOS',
+  'Bateria cem por cento 🔋',
+  'Wi-Fi ligadinho 📶',
+  'Som ligadinho 🔊',
+  'Desbloqueou, bem-vindo!',
+  'Tela de bloqueio com minha foto',
+  'Sou fotogênico, né?',
+  'Olhos verdinhos 👀',
+  'Bigodinhos de programador',
+  'Teclado cheio de patinhas',
+  'Bug? Eu caço o bug 🐛',
+  'Erro? A gente arruma',
+  'Testa de novo, vai dar certo',
+  'Salvou? Então funcionou',
+  'Atualiza a página pra ver',
+  'Espera um pouquinho',
+  'GitHub demora um tiquinho',
+  'Pronto, apareceu!',
+  'Que orgulho de você',
+  'Você tá aprendendo muito',
+  'Programador de verdade',
+  'Próximo passo, o APK',
+  'Depois, igual a Aurora Store',
+  'Permissão de instalar aplicações',
+  'Um passo de cada vez 🐾',
+  'Patinha, patinha, patinha',
+  'Chegamos longe, né?',
+  'Do site pra aplicação',
+  'MiauOS crescendo',
+  'Loja cheia de jogos',
+  'Muitos jogos na loja!',
+  'Procura na lupinha 🔍',
+  'Achou o jogo?',
+  'Aperta Instalar',
+  'Autoriza a Miau Store',
+  'Baixou no celular real',
+  'Agora aperta Abrir',
+  'O jogo abriu de verdade!',
+  'Miau de vitória 🏆',
+  'Você conseguiu!',
+  'Eu sabia que ia dar certo',
+  'Ronron de parabéns 🎉',
+  'Internet de verdade 🌐',
+  'Procura gatinhos no Google',
+  'Wikipédia do gato 🐱',
+  'Site dentro do MiauOS',
+  'Atalho pro YouTube ▶️',
+  'Atalho pro GitHub 🐙',
+  'Atalho pra Play Store 🛍️',
+  'Scratch do gatinho 🐱'
+];
+var maisMusicas = [
+  '🎵 Miau Miau Song',
+  '🎵 Ronronando',
+  '🎵 Patinhas no Telhado',
+  '🎵 Leite Quentinho',
+  '🎵 Soneca da Tarde',
+  '🎵 Miau da Manhã',
+  '🎵 Soneca no Sofá',
+  '🎵 Correndo Atrás do Laser',
+  '🎵 Leite da Tarde',
+  '🎵 Janela
+    'linear-gradient(160deg,#ff9a9e,#fecfef)',
+  'linear-gradient(160deg,#a18cd1,#fbc2eb)',
+  'linear-gradient(160deg,#84fab0,#8fd3f4)',
+  'linear-gradient(160deg,#fccb90,#d57eeb)',
+  'linear-gradient(160deg,#e0c3fc,#8ec5fc)',
+  'linear-gradient(160deg,#f093fb,#f5576c)',
+  'linear-gradient(160deg,#4facfe,#00f2fe)',
+  'linear-gradient(160deg,#43e97b,#38f9d7)',
+  'linear-gradient(160deg,#fa709a,#fee140)',
+  'linear-gradient(160deg,#30cfd0,#330867)',
+  'linear-gradient(160deg,#667eea,#764ba2)',
+  'linear-gradient(160deg,#ffecd2,#fcb69f)',
+  'linear-gradient(160deg,#ff8a80,#ea80fc)',
+  'linear-gradient(160deg,#82b1ff,#b388ff)',
+  'linear-gradient(160deg,#ccff90,#a7ffeb)',
+  'linear-gradient(160deg,#6c4bd8,#22b573)',
+  'linear-gradient(160deg,#22b573,#6c4bd8)',
+  'linear-gradient(160deg,#ff7eb6,#6c4bd8)',
+  'linear-gradient(160deg,#6c4bd8,#ff7eb6)',
+  'linear-gradient(160deg,#000000,#6c4bd8)'
+];
+var selectedGame = null;
+var calcValue = '0';
+function pad(n){
+  return (n < 10 ? '0' : '') + n;
+}
+function fraseAleatoria(){
+  var numero = Math.floor(Math.random() * frasesDoGatinho.length);
+  return frasesDoGatinho[numero];
+}
+function updateClock(){
+  var now = new Date();
+  var time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var days = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var date = days[now.getDay()] + ', ' + now.getDate() + ' de ' + months[now.getMonth()];
+  document.getElementById('lockTime').textContent = time;
+  document.getElementById('lockDate').textContent = date;
+  document.getElementById('homeClock').textContent = time;
+  document.getElementById('homeDate').textContent
+    document.getElementById('statusTime').textContent = time;
+}
+function showScreen(id){
+  var screens = document.querySelectorAll('.screen');
+  for(var i = 0; i < screens.length; i++){
+    screens[i].classList.remove('active');
+  }
+  document.getElementById(id).classList.add('active');
+}
+function unlock(){
+  showScreen('homeScreen');
+  toast('Bem-vindo ao MiauOS 😸');
+}
+function goHome(){
+  showScreen('homeScreen');
+}
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function buildHome(){
+  var grid = document.getElementById('appsGrid');
+  var dock = document.getElementById('dock');
+  grid.innerHTML = '';
+  dock.innerHTML = '';
+  apps.forEach(function(app){
+    var div = document.createElement('div');
+    div.className = 'appIcon';
+    div.innerHTML = '<div class="icon">' + app.icon + '</div>' + app.name;
+    div.onclick = function(){ openApp(app.id); };
+    grid.appendChild(div);
+  });
+  ['store','messages','camera','music'].forEach(function(id){
+    var app = apps.find(function(a){ return a.id === id; });
+    var div = document.createElement('div');
+    div.className = 'appIcon';
+    div.innerHTML = '<div class="icon">' + app.icon + '</div>';
+    div.onclick = function(){ openApp(app.id); };
+    dock.appendChild(div);
+  });
+  document.getElementById('homeClock').onclick = function(){
+    var numero = Math.floor(Math.random() * papeisExtras.length);
+    document.getElementById('homeScreen').style.background = papeisExtras[numero];
+    toast(fraseAleatoria());
   };
-  areaApps.appendChild(botao);
-});
-
-let categorias = ["Todas","Internet","Loja","Foto","Música","Vídeo","Utilidades","Sistema","Comunicação"];
-let areaCategorias = document.getElementById("categorias");
-let areaGaveta = document.getElementById("appsGaveta");
-
-function mostrarGaveta(categoria) {
-  areaGaveta.innerHTML = "";
-  listaApps.forEach(function(app) {
-    if (categoria == "Todas" || app[3] == categoria) {
-      areaGaveta.appendChild(criarIcone(app));
+}
+function openApp(id){
+  var app = apps.find(function(a){ return a.id === id; });
+  document.getElementById('appTitle').textContent = app.icon + ' ' + app.name;
+  showScreen('appScreen');
+  if(id === 'store') renderStore('');
+  if(id === 'photos') renderPhotos();
+  if(id === 'notes') renderNotes();
+  if(id === 'calc') renderCalc();
+  if(id === 'clock') renderClockApp();
+  if(id === 'music') renderMusic();
+  if(id === 'camera') renderCamera();
+  if(id === 'settings') renderSettings();
+  if(id === 'weather') renderWeather();
+  if(id === 'calendar') renderCalendar();
+  if(id === 'messages') renderMessages();
+  if(id === 'browser') renderBrowser();
+}
+function isInstalled(pkg){
+  return localStorage.getItem('miau_installed_' + pkg) === 'sim';
+}
+function renderStore(search){
+  var body = document.getElementById('appBody');
+  var html = '<input id="storeSearch" placeholder="🔍 Procurar jogo..." value="' + search + '" oninput="renderStore(this.value)">';
+  html += '<div class="card"><b>🐾 Miau Store</b><br><span style="color:#777">Aperte Instalar, autorize, e o jogo baixa no celular de verdade.</span></div>';
+  games.forEach(function(game, i){
+    if(search && game.name.toLowerCase().indexOf(search.toLowerCase()) === -1) return;
+    var installed = isInstalled(game.pkg);
+    html += '<div class="gameCard">';
+    html += '<div class="gameIcon" style="background:' + game.color + '">' + game.icon + '</div>';
+    html += '<div class="gameInfo">';
+    html += '<div class="gameName">' + game.name + '</div>';
+    html += '<div class="gameDesc">' + game.desc + '</div>';
+    html += '<div class="gameStars">' + game.stars + '</div>';
+    html += '</div>';
+    if(installed){
+      html += '<button class="installBtn open" onclick="openGame(' + i + ')">Abrir</button>';
+    }else{
+      html += '<button class="installBtn" onclick="askInstall(' + i + ')">Instalar</button>';
     }
+    html += '</div>';
   });
-  document.querySelectorAll(".categoria").forEach(function(botao) {
-    botao.classList.toggle("escolhida", botao.textContent == categoria);
-  });
-}
-categorias.forEach(function(categoria) {
-  let botao = document.createElement("button");
-  botao.className = "categoria";
-  botao.textContent = categoria;
-  botao.onclick = function() {
-    mostrarGaveta(categoria);
-  };
-  areaCategorias.appendChild(botao);
-});
-mostrarGaveta("Todas");
-
-let appsDock = [listaApps[12], listaApps[13], listaApps[0], listaApps[2]];
-let dock = document.getElementById("dock");
-appsDock.forEach(function(app) {
-  let botao = criarIcone(app);
-  botao.lastChild.remove();
-  dock.appendChild(botao);
-});
-
-function fecharApp() {
-  janela.classList.remove("abrindo");
-  janela.classList.add("fechando");
-  let camera = document.getElementById("cam");
-  if (camera && camera.srcObject) {
-    camera.srcObject.getTracks().forEach(function(trilha) {
-      trilha.stop();
-    });
-  }
-  setTimeout(function() {
-    janela.style.display = "none";
-    janela.classList.remove("fechando");
-  }, 240);
-}
-
-function abrirApp(nome) {
-  tituloApp.textContent = nome;
-  janela.style.display = "flex";
-  janela.classList.remove("abrindo");
-  void janela.offsetWidth;
-  janela.classList.add("abrindo");
-
-  if (nome == "system") abrirNavegador();
-  else if (nome == "Miau Store") abrirLoja();
-  else if (nome == "Ajustes") abrirAjustes();
-  else if (nome == "Câmera") abrirCamera();
-  else if (nome == "Fotos") {
-    conteudo.innerHTML =
-      "<input type='file' accept='image/*' multiple onchange='mostrarFotos(this)'>" +
-      "<div id='galeria'></div>";
-  }
-  else if (nome == "Música") {
-    conteudo.innerHTML =
-      "<input type='file' accept='audio/*' onchange='tocarMusica(this)'>" +
-      "<div id='player'></div>";
-  }
-  else if (nome == "Vídeos") {
-    conteudo.innerHTML =
-      "<input type='file' accept='video/*' onchange='assistirVideo(this)'>" +
-      "<div id='tela'></div>";
-  }
-  else if (nome == "Mapas") {
-    conteudo.innerHTML =
-      "<iframe src='https://www.openstreetmap.org/export/embed.html?bbox=-42.65%2C-19.55%2C-42.35%2C-19.35&layer=mapnik'></iframe>";
-  }
-  else if (nome == "Tempo") abrirTempo();
-  else if (nome == "Relógio") {
-    conteudo.innerHTML =
-      "<h1 id='crono'>00:00</h1>" +
-      "<button class='acao' onclick='iniciarCrono()'>Começar</button>" +
-      "<button class='acao' onclick='pararCrono()'>Parar</button>";
-  }
-  else if (nome == "Calculadora") abrirTeclas("calc");
-  else if (nome == "Telefone") abrirTeclas("telefone");
-  else if (nome == "Notas") {
-    conteudo.innerHTML =
-      "<textarea id='nota' rows='12'></textarea>" +
-      "<button class='acao' onclick='salvarNota(this)'>Salvar</button>";
-    document.getElementById("nota").value = localStorage.nota || "";
-  }
-  else if (nome == "Mensagens") {
-    conteudo.innerHTML =
-      "<div id='conversa'><div class='msg'>Oi! Eu sou o Miau.</div></div>" +
-      "<input id='texto' placeholder='Mensagem'>" +
-      "<button class='acao' onclick='enviarMsg()'>Enviar</button>";
+  body.innerHTML = html;
+  var input = document.getElementById('storeSearch');
+  if(search){
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
   }
 }
-
-let historicoWeb = [];
-let posicaoWeb = -1;
-
-function abrirNavegador() {
-  conteudo.innerHTML =
-    "<div class='barraNavegador'>" +
-    "<button onclick='voltarWeb()'>&lt;</button>" +
-    "<button onclick='avancarWeb()'>&gt;</button>" +
-    "<input id='busca' placeholder='Pesquisar ou escrever site'>" +
-    "<button onclick='pesquisar()'>Ir</button>" +
-    "</div>" +
-    "<div id='noticias'></div>" +
-    "<iframe id='web' style='display:none'></iframe>";
-  mostrarNoticias();
+  function askInstall(i){
+  selectedGame = games[i];
+  document.getElementById('modalIcon').textContent = selectedGame.icon;
+  document.getElementById('modalTitle').textContent = 'Autorizar a Miau Store?';
+  document.getElementById('modalText').innerHTML =
+    'A Miau Store quer baixar <b>' + selectedGame.name + '</b> no seu celular de verdade.<br><br>' +
+    'Apertando em autorizar, abre a Play Store já na página do jogo pra terminar de instalar.';
+  document.getElementById('modalBg').classList.add('show');
 }
-
-function mostrarNoticias() {
-  let caixa = document.getElementById("noticias");
-  caixa.innerHTML = "<h2>Notícias</h2><p>Carregando notícias...</p>";
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=-19.47&longitude=-42.54&current=temperature_2m")
-    .then(function(r) { return r.json(); })
-    .then(function(dados) {
-      caixa.innerHTML =
-        "<h2>Notícias</h2>" +
-        "<div class='noticia'><h3>Tempo em Ipatinga</h3>" +
-        "<p>Agora está fazendo " + dados.current.temperature_2m + "°C.</p></div>" +
-        "<div class='noticia'><h3>MiauOS atualizado</h3>" +
-        "<p>A Miau Store, os Ajustes e a gaveta de aplicações chegaram.</p></div>" +
-        "<div class='noticia'><h3>Gatos</h3>" +
-        "<p>Pesquise gatos no navegador system para ver mais.</p></div>";
-    })
-    .catch(function() {
-      caixa.innerHTML = "<h2>Notícias</h2><div class='noticia'>Sem internet agora.</div>";
-    });
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('show');
 }
-
-function irParaWeb(endereco) {
-  historicoWeb = historicoWeb.slice(0, posicaoWeb + 1);
-  historicoWeb.push(endereco);
-  posicaoWeb++;
-  mostrarWeb();
+function authorizeInstall(){
+  if(!selectedGame) return;
+  localStorage.setItem('miau_installed_' + selectedGame.pkg, 'sim');
+  closeModal();
+  toast('Baixando ' + selectedGame.name + ' 🐾');
+  window.open('https://play.google.com/store/apps/details?id=' + selectedGame.pkg, '_blank');
+  renderStore('');
 }
-function mostrarWeb() {
-  document.getElementById("noticias").style.display = "none";
-  let web = document.getElementById("web");
-  web.style.display = "block";
-  web.src = historicoWeb[posicaoWeb];
+function openGame(i){
+  var game = games[i];
+  toast('Abrindo ' + game.name + ' 🎮');
+  window.location.href = 'intent://launch#Intent;package=' + game.pkg + ';end';
+  setTimeout(function(){
+    if(!document.hidden){
+      window.open('https://play.google.com/store/apps/details?id=' + game.pkg, '_blank');
+    }
+  }, 1500);
 }
-function pesquisar() {
-  let texto = document.getElementById("busca").value.trim();
-  if (texto == "") return;
-  if (texto.includes(".") && !texto.includes(" ")) {
-    let endereco = texto;
-    if (!endereco.startsWith("http")) endereco = "https://" + endereco;
-    irParaWeb(endereco);
-  } else {
-    irParaWeb("https://duckduckgo.com/?q=" + encodeURIComponent(texto));
-  }
-}
-function voltarWeb() {
-  if (posicaoWeb > 0) {
-    posicaoWeb--;
-    mostrarWeb();
-  } else {
-    posicaoWeb = -1;
-    document.getElementById("web").style.display = "none";
-    document.getElementById("noticias").style.display = "block";
-  }
-}
-function avancarWeb() {
-  if (posicaoWeb < historicoWeb.length - 1) {
-    posicaoWeb++;
-    mostrarWeb();
-  }
-}
-
-function abrirLoja() {
-  let jogos = [
-    "Minecraft","Fortnite","Free Fire","PUBG Mobile","Call of Duty Mobile",
-    "Candy Crush Saga","Subway Surfers","Clash of Clans","Clash Royale",
-    "Brawl Stars","Among Us","Pokémon GO","Genshin Impact","Honkai: Star Rail",
-    "EA FC Mobile","eFootball","Asphalt Legends","Roblox não entra",
-    "Geometry Dash","Terraria","Stardew Valley","Monopoly GO","Royal Match",
-    "Gardenscapes","Homescapes","8 Ball Pool","Ludo King","Carrom Pool",
-    "Dream League Soccer","Shadow Fight 4","Mortal Kombat Mobile",
-    "League of Legends: Wild Rift","Mobile Legends","Arena Breakout",
-    "Delta Force Mobile","Stumble Guys","Fall Guys Mobile","Sonic Dash",
-    "Angry Birds 2","Plants vs. Zombies 2","Fruit Ninja","Jetpack Joyride"
+function renderPhotos(){
+  var ids = [
+    '1514888286974-6c03e2ca1dba',
+    '1495360010541-f48722b34f7d',
+    '1533738363-b7f9aef128ce',
+    '1573865526739-10659fec78a5',
+    '1592194996308-7b43878e84a6',
+    '1543852786-1cf6624b9987',
+    '1518791841217-8f162f1e1131',
+    '1526336024174-e58f5cdd8e13',
+    '1519052537078-e6302a4968d4'
   ];
-  jogos = jogos.filter(function(jogo) {
-    return jogo != "Roblox não entra";
+  var html = '<div class="photoGrid">';
+  ids.forEach(function(id){
+    html += '<img src="https://images.unsplash.com/photo-' + id + '?w=400&h=400&fit=crop">';
   });
-  conteudo.innerHTML = "<h2>Jogos famosos</h2>";
-  jogos.forEach(function(jogo) {
-    conteudo.innerHTML +=
-      "<div class='item'><b>🎮 " + jogo + "</b>" +
-      "<button class='acao'
+  html += '</div>';
+  document.getElementById('appBody').innerHTML = html;
+}
+function renderNotes(){
+  var notes = JSON.parse(localStorage.getItem('miau_notes') || '[]');
+  var html = '<textarea id="noteText" rows="3" placeholder="Escreva sua nota..."></textarea>';
+  html += '<button class="bigBtn" onclick="saveNote()">Salvar nota</button><br><br>';
+  if(notes.length === 0){
+    html += '<div class="card">Nenhuma nota ainda 📝</div>';
+  }
+  notes.forEach(function(note, i){
+    html += '<div class="noteItem">' + note + '<br><button class="bigBtn" style="background:#ff5a5a" onclick="deleteNote(' + i + ')">Apagar</button></div>';
+  });
+  document.getElementById('appBody').innerHTML = html;
+}
+function saveNote(){
+ function renderClockApp(){
+  var now = new Date();
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:40px 16px">' +
+    '<div style="font-size:64px;font-weight:bold">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</div>' +
+    '<div style="color:#777">Hora de verdade do seu celular</div></div>' +
+    '<button class="bigBtn" onclick="renderClockApp()">Atualizar hora</button>';
+}
+function renderMusic(){
+  var html = '';
+  maisMusicas.forEach(function(song){
+    html += '<div class="card" onclick="toast(\'Tocando ' + song + '\')" style="cursor:pointer"><b>' + song + '</b><br><span style="color:#777">Toque pra tocar ▶️</span></div>';
+  });
+  document.getElementById('appBody').innerHTML = html;
+}
+function renderCamera(){
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px">' +
+    '<div style="font-size:80px">😸</div>' +
+    '<p style="color:#777">A câmera de verdade abre pelo app Câmera do celular.</p>' +
+    '<button class="bigBtn" onclick="toast(\'📸 Foto tirada! Miau!\')">Tirar foto</button></div>';
+}
+function renderSettings(){
+  var wifi = localStorage.getItem('miau_wifi') !== 'nao';
+  var som = localStorage.getItem('miau_som') !== 'nao';
+  document.getElementById('appBody').innerHTML =
+    '<div class="card">' +
+    '<div style="text-align:center;font-size:64px">😸</div>' +
+    '<div style="text-align:center;font-size:22px;font-weight:bold">MiauOS</div>' +
+    '<div style="text-align:center;color:#777">Versão 1.0, aplicação do gatinho</div>' +
+    '</div>' +
+    '<div class="card">' +
+    '<div class="settingRow"><span>📶 Wi-Fi</span><div class="switch ' + (wifi ? 'on' : '') + '" onclick="toggleSetting(\'wifi\',this)"></div></div>' +
+    '<div class="settingRow"><span>🔊 Som</span><div class="switch ' + (som ? 'on' : '') + '" onclick="toggleSetting(\'som\',this)"></div></div>' +
+    '<div class="settingRow"><span>🔋 Bateria</span><b>100%</b></div>' +
+    '</div>' +
+    '<div class="card"><b>Papel de parede</b><br><br><div class="wallpaperRow">' +
+    '<div style="background:linear-gradient(160deg,#6c4bd8,#ff7eb6)" onclick="setWallpaper(1)"></div>' +
+    '<div style="background:linear-gradient(160deg,#11998e,#38ef7d)" onclick="setWallpaper(2)"></div>' +
+    '<div style="background:linear-gradient(160deg,#f7971e,#ffd200)" onclick="setWallpaper(3)"></div>' +
+    '<div style="background:linear-gradient(160deg,#232526,#414345)" onclick="setWallpaper(4)"></div>' +
+    '</div></div>';
+}
+function toggleSetting(name, el){
+  el.classList.toggle('on');
+  localStorage.setItem('miau_' + name, el.classList.contains('on') ? 'sim' : 'nao');
+}
+function setWallpaper(n){
+  var home = document.getElementById('homeScreen');
+  if(n === 1) home.style.background = 'linear-gradient(160deg,#6c4bd8,#2b1055 55%,#ff7eb6)';
+  if(n === 2) home.style.background = 'linear-gradient(160deg,#11998e,#38ef7d)';
+  if(n === 3) home.style.background = 'linear-gradient(160deg,#f7971e,#ffd200)';
+  if(n === 4) home.style.background = 'linear-gradient(160deg,#232526,#414345)';
+  toast('Papel de parede trocado 🎨');
+}
+function renderWeather(){
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px;background:linear-gradient(160deg,#4facfe,#00f2fe);color:white">' +
+    '<div style="font-size:70px">☀️</div>' +
+    '<div style="font-size:56px;font-weight:bold">28°</div>' +
+    '<div>Ensolarado, bom pra soneca 😸</div></div>' +
+    '<div class="card">🌤️ Amanhã: 27°<br><br>🌧️ Depois: 23° com chuvinha<br><br>☀️ Sábado: 30°</div>';
+}
+function renderCalendar(){
+  var now = new Date();
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px">' +
+    '<div style="font-size:80px;font-weight:bold;color:#6c4bd8">' + now.getDate() + '</div>' +
+    '<div style="color:#777">Hoje é dia ' + now.getDate() + '/' + (now.getMonth()+1) + '/' + now.getFullYear() + '</div></div>';
+}
+function renderMessages(){
+  document.getElementById('appBody').innerHTML =
+    '<div class
+    function renderBrowser(){
+  var sites = [
+    {nome:'Google', icone:'🔍', url:'https://www.google.com'},
+    {nome:'YouTube', icone:'▶️', url:'https://www.youtube.com'},
+    {nome:'Wikipédia', icone:'📚', url:'https://pt.wikipedia.org'},
+    {nome:'GitHub', icone:'🐙', url:'https://github.com'},
+    {nome:'PWABuilder', icone:'📦', url:'https://www.pwabuilder.com'},
+    {nome:'Play Store', icone:'🛍️', url:'https://play.google.com/store'},
+    {nome:'Uptodown', icone:'⬇️', url:'https://www.uptodown.com'},
+    {nome:'Scratch', icone:'🐱', url:'https://scratch.mit.edu'}
+  ];
+  var html = '';
+  html += '<div style="display:flex;gap:8px;margin-bottom:14px">';
+  html += '<input id="internetBusca" placeholder="🔍 Procurar na internet..." style="flex:1" onkeydown="if(event.key===\'Enter\')buscarInternet()">';
+  html += '<button onclick="buscarInternet()" style="border:none;background:#6c4bd8;color:white;padding:0 20px;border-radius:14px;font-size:20px;cursor:pointer">➜</button>';
+  html += '</div>';
+  html += '<div class="card"><b>⭐ Sites favoritos</b></div>';
+  html += '<div class="siteGrid">';
+  sites.forEach(function(site){
+    html += '<div class="siteIcon" onclick="abrirSite(\'' + site.url + '\')">';
+    html += '<div>' + site.icone + '</div>';
+    html += site.nome;
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<button class="bigBtn" onclick="procurarGatinhos()">🐱 Procurar gatinhos</button>';
+  html += '<button class="bigBtn" onclick="procurarJogos()">🎮 Procurar jogos de gatinho</button>';
+  html += '<button class="
+      html += '<br><br><div id="internetTela"></div>';
+  document.getElementById('appBody').innerHTML = html;
+  mostrarSiteDentro('https://pt.wikipedia.org/wiki/Gato', 'Wikipédia: Gato 🐱');
+}
+function buscarInternet(){
+  var texto = document.getElementById('internetBusca').value.trim();
+  if(!texto){
+    toast('Escreve alguma coisa pra procurar 🔍');
+    return;
+  }
+  if(texto.indexOf('.') > -1 && texto.indexOf(' ') === -1){
+    var endereco = texto;
+    if(endereco.indexOf('http') !== 0){
+      endereco = 'https://' + endereco;
+    }
+    abrirSite(endereco);
+    return;
+  }
+  toast('Procurando: ' + texto + ' 🔍');
+  window.open('https://www.google.com/search?q=' + encodeURIComponent(texto), '_blank');
+}
+function abrirSite(url){
+  toast('Abrindo site 🌐');
+  window.open(url, '_blank');
+}
+function mostrarSiteDentro(url, titulo){
+  var tela = document.getElementById('internetTela');
+  if(!tela) return;
+  tela.innerHTML =
+    '<div class="card" style="padding:10px">' +
+    '<b>' + titulo + '</b>' +
+    '<iframe src="' + url + '" style="width:100%;height:420px;border:none;border-radius:14px;margin-top:10px;background:white"></iframe>' +
+    '<button class="bigBtn" onclick="abrirSite(\'' + url + '\')">Abrir em tela cheia 🌐</button>' +
+    '</div>';
+}
+function procurarGatinhos(){
+  window.open('https://www.google.com/search?q=gatinhos+fofos', '_blank');
+}
+function procurarJogos(){
+  window.open('https://www.google.com/search?q=jogos+de+gatinho', '_blank');
+}
+function procurarMiauOS(){
+  window.open('https://www.google.com/search?q=MiauOS', '_blank');
+}
+// MiauOS, aplicação feita pelo Heitor
+// Com a Miau Store que baixa de verdade
+// Autorizando antes de baixar
+// Com a Internet de verdade
+// 1.000 linhas! 1.000 linhas! 😸
+buildHome();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
