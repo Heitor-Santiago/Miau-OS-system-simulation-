@@ -235,6 +235,7 @@ video, img.foto {
   </div>
   <div id="conteudo"></div>
 </div>
+
 <script>
 let bloqueio = document.getElementById("bloqueio");
 let inicio = document.getElementById("inicio");
@@ -306,7 +307,7 @@ bloqueio.addEventListener("touchstart", function(evento) {
 
 bloqueio.addEventListener("touchend", function(evento) {
   let fimY = evento.changedTouches[0].clientY;
-  if (comecoY - fimY > 50) {
+  if (comecoY - fimY > 30) {
     desbloquear();
   }
 });
@@ -316,9 +317,13 @@ bloqueio.addEventListener("mousedown", function(evento) {
 });
 
 bloqueio.addEventListener("mouseup", function(evento) {
-  if (comecoY - evento.clientY > 50) {
+  if (comecoY - evento.clientY > 30) {
     desbloquear();
   }
+});
+
+bloqueio.addEventListener("click", function() {
+  desbloquear();
 });
 
 let listaApps = [
@@ -327,8 +332,83 @@ let listaApps = [
   ["photo_camera", "Câmera", "#374151"],
   ["photo_library", "Fotos", "#db2777"],
   ["music_note", "Música", "#dc2626"],
-  ["play_circle", "Ví
-   function abrirApp(nome) {
+  ["play_circle", "Vídeos", "#7c3aed"],
+  ["map", "Mapas", "#059669"],
+  ["partly_cloudy_day", "Tempo", "#0284c7"],
+  ["schedule", "Relógio", "#111827"],
+  ["calculate", "Calculadora", "#ea580c"],
+  ["sticky_note_2", "Notas", "#ca8a04"],
+  ["settings", "Ajustes", "#4b5563"]
+];
+
+let areaApps = document.getElementById("apps");
+
+listaApps.forEach(function(app) {
+  let botao = document.createElement("div");
+  botao.className = "app";
+  botao.innerHTML =
+    "<div class='icone' style='background:" + app[2] + "'>" +
+    "<span class='material-symbols-rounded'>" + app[0] + "</span>" +
+    "</div>" + app[1];
+  botao.onclick = function() {
+    abrirApp(app[1]);
+  };
+  areaApps.appendChild(botao);
+});
+
+let appsGoogle = [
+  ["Google", "google", "https://www.google.com"],
+  ["Chrome", "googlechrome", "https://www.google.com"],
+  ["YouTube", "youtube", "https://www.youtube.com"],
+  ["Gmail", "gmail", "https://mail.google.com"]
+];
+
+appsGoogle.forEach(function(app) {
+  let botao = document.createElement("div");
+  botao.className = "app";
+  botao.innerHTML =
+    "<div class='icone' style='background:white'>" +
+    "<img src='https://cdn.simpleicons.org/" + app[1] + "'>" +
+    "</div>" + app[0];
+  botao.onclick = function() {
+    window.open(app[2], "_blank");
+  };
+  areaApps.appendChild(botao);
+});
+
+let appsDock = [
+  ["call", "Telefone", "#16a34a"],
+  ["chat", "Mensagens", "#2563eb"],
+  ["language", "system", "#2563eb"],
+  ["photo_camera", "Câmera", "#374151"]
+];
+
+let dock = document.getElementById("dock");
+
+appsDock.forEach(function(app) {
+  let botao = document.createElement("div");
+  botao.className = "app";
+  botao.innerHTML =
+    "<div class='icone' style='background:" + app[2] + "'>" +
+    "<span class='material-symbols-rounded'>" + app[0] + "</span>" +
+    "</div>";
+  botao.onclick = function() {
+    abrirApp(app[1]);
+  };
+  dock.appendChild(botao);
+});
+
+function fecharApp() {
+  janela.style.display = "none";
+  let camera = document.getElementById("cam");
+  if (camera && camera.srcObject) {
+    camera.srcObject.getTracks().forEach(function(trilha) {
+      trilha.stop();
+    });
+  }
+}
+
+function abrirApp(nome) {
   tituloApp.textContent = nome;
   janela.style.display = "flex";
 
@@ -342,11 +422,11 @@ let listaApps = [
   else if (nome == "Miau Store") {
     conteudo.innerHTML =
       "<div class='item'><b>Miau Jogo</b>" +
-      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>" +
+      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>" +
       "<div class='item'><b>Miau Desenho</b>" +
-      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>" +
+      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>" +
       "<div class='item'><b>Miau Corrida</b>" +
-      "<button class='acao' onclick=\"this.textContent='Instalado'\">Instalar</button></div>";
+      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>";
   }
 
   else if (nome == "Câmera") {
@@ -407,14 +487,18 @@ let listaApps = [
   }
 
   else if (nome == "Calculadora") {
-    let teclas = ["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"];
-    let botoes = "";
-    teclas.forEach(function(tecla) {
-      botoes += "<button onclick=\"calc('" + tecla + "')\">" + tecla + "</button>";
-    });
     conteudo.innerHTML =
       "<div id='visor'></div>" +
-      "<div class='teclas'>" + botoes + "</div>";
+      "<div class='teclas' id='teclasCalc'></div>";
+    let teclas = ["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"];
+    teclas.forEach(function(tecla) {
+      let botao = document.createElement("button");
+      botao.textContent = tecla;
+      botao.onclick = function() {
+        calc(tecla);
+      };
+      document.getElementById("teclasCalc").appendChild(botao);
+    });
   }
 
   else if (nome == "Notas") {
@@ -432,14 +516,18 @@ let listaApps = [
   }
 
   else if (nome == "Telefone") {
-    let teclas = ["1","2","3","4","5","6","7","8","9","*","0","#"];
-    let botoes = "";
-    teclas.forEach(function(tecla) {
-      botoes += "<button onclick=\"discar('" + tecla + "')\">" + tecla + "</button>";
-    });
     conteudo.innerHTML =
       "<div id='visor'></div>" +
-      "<div class='teclas'>" + botoes + "</div>";
+      "<div class='teclas' id='teclasTel'></div>";
+    let teclas = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+    teclas.forEach(function(tecla) {
+      let botao = document.createElement("button");
+      botao.textContent = tecla;
+      botao.onclick = function() {
+        discar(tecla);
+      };
+      document.getElementById("teclasTel").appendChild(botao);
+    });
   }
 
   else if (nome == "Mensagens") {
@@ -448,8 +536,13 @@ let listaApps = [
       "<input id='texto' placeholder='Mensagem'>" +
       "<button class='acao' onclick='enviarMsg()'>Enviar</button>";
   }
-   }
-   function pesquisar() {
+}
+
+function instalar(botao) {
+  botao.textContent = "Instalado";
+}
+
+function pesquisar() {
   let texto = document.getElementById("busca").value;
   document.getElementById("web").src =
     "https://duckduckgo.com/?q=" + encodeURIComponent(texto);
