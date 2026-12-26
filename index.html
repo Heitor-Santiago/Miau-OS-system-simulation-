@@ -16,6 +16,14 @@ body {
   background: black;
   color: white;
   overflow: hidden;
+  --fundoApp: #f4f4f8;
+  --textoApp: #111111;
+  --cartao: #ffffff;
+}
+body.escuro {
+  --fundoApp: #16161d;
+  --textoApp: #ffffff;
+  --cartao: #262633;
 }
 .material-symbols-rounded {
   font-size: 34px;
@@ -31,7 +39,7 @@ body {
   flex-direction: column;
   align-items: center;
   text-shadow: 0 2px 10px black;
-  z-index: 10;
+  z-index: 30;
   touch-action: none;
 }
 #inicio {
@@ -43,12 +51,15 @@ body {
   padding: 20px;
   display: none;
   overflow-y: auto;
+  touch-action: none;
 }
 .barra {
   width: 100%;
   display: flex;
   justify-content: space-between;
   font-weight: bold;
+  position: relative;
+  z-index: 5;
 }
 .barra .material-symbols-rounded {
   font-size: 20px;
@@ -73,7 +84,7 @@ body {
   padding: 14px;
   margin: 30px 0 24px 0;
 }
-#apps {
+#apps, #appsGaveta {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px 8px;
@@ -94,10 +105,15 @@ body {
   align-items: center;
   justify-content: center;
   color: white;
+  overflow: hidden;
 }
 .icone img {
   width: 40px;
   height: 40px;
+}
+.icone svg {
+  width: 52px;
+  height: 52px;
 }
 #dock {
   position: fixed;
@@ -109,22 +125,74 @@ body {
   padding: 12px;
   display: flex;
   justify-content: space-around;
+  z-index: 6;
+}
+#gaveta {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,20,30,0.88);
+  backdrop-filter: blur(14px);
+  padding: 20px;
+  z-index: 15;
+  transform: translateY(105%);
+  transition: transform 0.35s ease;
+  overflow-y: auto;
+  touch-action: none;
+}
+#gaveta.aberta {
+  transform: translateY(0);
+}
+#categorias {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 18px 0 22px 0;
+  padding-bottom: 6px;
+}
+.categoria {
+  background: rgba(255,255,255,0.25);
+  color: white;
+  border: 0;
+  border-radius: 20px;
+  padding: 9px 16px;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.categoria.escolhida {
+  background: white;
+  color: #222;
+  font-weight: bold;
 }
 #janela {
   display: none;
   position: fixed;
   inset: 0;
-  background: #f4f4f8;
-  color: #111;
+  background: var(--fundoApp);
+  color: var(--textoApp);
   z-index: 20;
   flex-direction: column;
+}
+#janela.abrindo {
+  animation: abrirApp 0.28s ease;
+}
+#janela.fechando {
+  animation: fecharAppAnim 0.25s ease forwards;
+}
+@keyframes abrirApp {
+  from { opacity: 0; transform: scale(0.88) translateY(40px); border-radius: 40px; }
+  to { opacity: 1; transform: scale(1) translateY(0); border-radius: 0; }
+}
+@keyframes fecharAppAnim {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.88) translateY(40px); }
 }
 #topo {
   display: flex;
   gap: 12px;
   align-items: center;
   padding: 16px;
-  background: white;
+  background: var(--cartao);
+  color: var(--textoApp);
 }
 #voltar {
   border: 0;
@@ -142,13 +210,15 @@ body {
   overflow-y: auto;
   padding: 18px;
 }
-input, textarea {
+input, textarea, select {
   width: 100%;
   padding: 14px;
   border: 1px solid #ccc;
   border-radius: 14px;
   font-size: 17px;
   margin: 8px 0;
+  background: var(--cartao);
+  color: var(--textoApp);
 }
 button.acao {
   background: #6c4bd8;
@@ -157,10 +227,11 @@ button.acao {
   border-radius: 14px;
   padding: 13px 18px;
   margin: 6px 4px;
+  font-size: 16px;
 }
 iframe {
   width: 100%;
-  height: 65vh;
+  height: 58vh;
   border: 0;
   border-radius: 16px;
   background: white;
@@ -179,36 +250,123 @@ video, img.foto {
   font-size: 22px;
   border: 0;
   border-radius: 16px;
-  background: white;
+  background: var(--cartao);
+  color: var(--textoApp);
 }
 #visor {
   font-size: 38px;
   text-align: right;
-  background: white;
+  background: var(--cartao);
   padding: 18px;
   border-radius: 16px;
   margin-bottom: 12px;
   min-height: 76px;
 }
 .msg {
-  background: white;
+  background: var(--cartao);
   border-radius: 16px;
   padding: 12px;
   margin: 8px 0;
   max-width: 85%;
 }
 .msg.eu {
-  background: #d9d0ff;
+  background: #6c4bd8;
+  color: white;
   margin-left: auto;
 }
-.item {
-  background: white;
+.item, .opcao {
+  background: var(--cartao);
+  color: var(--textoApp);
   border-radius: 16px;
   padding: 14px;
   margin: 10px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+}
+.secao {
+  margin: 22px 4px 4px 4px;
+  font-weight: bold;
+  opacity: 0.65;
+}
+.interruptor {
+  width: 54px;
+  min-width: 54px;
+  height: 31px;
+  background: #bbbbbb;
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+}
+.interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 25px;
+  height: 25px;
+  background: white;
+  border-radius: 50%;
+  transition: left 0.2s;
+}
+.interruptor.ligado {
+  background: #22c55e;
+}
+.interruptor.ligado::after {
+  left: 26px;
+}
+.noticia {
+  background: var(--cartao);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.noticia h3 {
+  margin-bottom: 6px;
+}
+.barraNavegador {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.barraNavegador button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--textoApp);
+  font-size: 24px;
+}
+.barraNavegador input {
+  flex: 1;
+}
+.papeis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.papel {
+  height: 170px;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+  border: 4px solid transparent;
+}
+.papel.escolhido {
+  border-color: #6c4bd8;
+}
+.progresso {
+  height: 14px;
+  background: #dddddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progresso div {
+  height: 100%;
+  background: #6c4bd8;
 }
 </style>
 </head>
@@ -228,6 +386,12 @@ video, img.foto {
   <div id="dock"></div>
 </div>
 
+<div id="gaveta">
+  <div class="barra"></div>
+  <div id="categorias"></div>
+  <div id="appsGaveta"></div>
+</div>
+
 <div id="janela">
   <div id="topo">
     <button id="voltar" onclick="fecharApp()">Voltar</button>
@@ -239,9 +403,27 @@ video, img.foto {
 <script>
 let bloqueio = document.getElementById("bloqueio");
 let inicio = document.getElementById("inicio");
+let gaveta = document.getElementById("gaveta");
 let janela = document.getElementById("janela");
 let conteudo = document.getElementById("conteudo");
 let tituloApp = document.getElementById("tituloApp");
+
+let logoSaturno =
+  "<svg viewBox='0 0 100 100'>" +
+  "<circle cx='50' cy='50' r='24' fill='white'></circle>" +
+  "<ellipse cx='50' cy='54' rx='44' ry='13' fill='none' stroke='white' stroke-width='7' transform='rotate(-18 50 54)'></ellipse>" +
+  "</svg>";
+
+let logoBolsaGato =
+  "<svg viewBox='0 0 100 100'>" +
+  "<path d='M22 34 L78 34 L84 88 L16 88 Z' fill='white'></path>" +
+  "<path d='M36 34 C36 14 64 14 64 34' fill='none' stroke='white' stroke-width='7'></path>" +
+  "<circle cx='50' cy='62' r='15' fill='#16a34a'></circle>" +
+  "<path d='M39 54 L36 42 L47 49 Z' fill='#16a34a'></path>" +
+  "<path d='M61 54 L64 42 L53 49 Z' fill='#16a34a'></path>" +
+  "<circle cx='45' cy='61' r='2.4' fill='white'></circle>" +
+  "<circle cx='55' cy='61' r='2.4' fill='white'></circle>" +
+  "</svg>";
 
 function barraEstado() {
   let agora = new Date();
@@ -252,8 +434,7 @@ function barraEstado() {
   if (navigator.onLine) {
     rede = "wifi";
   }
-  let barras = document.querySelectorAll(".barra");
-  barras.forEach(function(barra) {
+  document.querySelectorAll(".barra").forEach(function(barra) {
     barra.innerHTML =
       "<span>" + relogio + "</span>" +
       "<span>" +
@@ -264,96 +445,99 @@ function barraEstado() {
   });
   if (navigator.getBattery) {
     navigator.getBattery().then(function(bateria) {
-      let nivel = Math.round(bateria.level * 100) + "%";
       document.querySelectorAll(".bateria").forEach(function(item) {
-        item.textContent = nivel;
+        item.textContent = Math.round(bateria.level * 100) + "%";
       });
-      let icone = "battery_full";
-      if (bateria.charging) {
-        icone = "battery_charging_full";
-      }
       document.querySelectorAll(".iconeBateria").forEach(function(item) {
-        item.textContent = icone;
+        if (bateria.charging) {
+          item.textContent = "battery_charging_full";
+        } else {
+          item.textContent = "battery_full";
+        }
       });
     });
   }
-  let dias = [
-    "domingo",
-    "segunda-feira",
-    "terça-feira",
-    "quarta-feira",
-    "quinta-feira",
-    "sexta-feira",
-    "sábado"
-  ];
+  let dias = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
   document.getElementById("data").textContent =
     dias[agora.getDay()] + ", " + agora.getDate() + "/" + (agora.getMonth() + 1);
   document.getElementById("horaGrande").textContent = relogio;
 }
-
 barraEstado();
 setInterval(barraEstado, 1000);
-
-let comecoY = 0;
 
 function desbloquear() {
   bloqueio.style.display = "none";
   inicio.style.display = "block";
 }
 
-bloqueio.addEventListener("touchstart", function(evento) {
-  comecoY = evento.touches[0].clientY;
-});
+function deslizar(elemento, paraCima, paraBaixo) {
+  let comeco = 0;
+  elemento.addEventListener("touchstart", function(e) {
+    comeco = e.touches[0].clientY;
+  });
+  elemento.addEventListener("touchend", function(e) {
+    let fim = e.changedTouches[0].clientY;
+    if (comeco - fim > 45 && paraCima) paraCima();
+    if (fim - comeco > 45 && paraBaixo) paraBaixo();
+  });
+  elemento.addEventListener("mousedown", function(e) {
+    comeco = e.clientY;
+  });
+  elemento.addEventListener("mouseup", function(e) {
+    if (comeco - e.clientY > 45 && paraCima) paraCima();
+    if (e.clientY - comeco > 45 && paraBaixo) paraBaixo();
+  });
+}
 
-bloqueio.addEventListener("touchend", function(evento) {
-  let fimY = evento.changedTouches[0].clientY;
-  if (comecoY - fimY > 30) {
-    desbloquear();
-  }
-});
-
-bloqueio.addEventListener("mousedown", function(evento) {
-  comecoY = evento.clientY;
-});
-
-bloqueio.addEventListener("mouseup", function(evento) {
-  if (comecoY - evento.clientY > 30) {
-    desbloquear();
-  }
-});
-
-bloqueio.addEventListener("click", function() {
-  desbloquear();
+deslizar(bloqueio, desbloquear, null);
+bloqueio.addEventListener("click", desbloquear);
+deslizar(inicio, function() {
+  gaveta.classList.add("aberta");
+}, null);
+deslizar(gaveta, null, function() {
+  gaveta.classList.remove("aberta");
 });
 
 let listaApps = [
-  ["language", "system", "#2563eb"],
-  ["storefront", "Miau Store", "#16a34a"],
-  ["photo_camera", "Câmera", "#374151"],
-  ["photo_library", "Fotos", "#db2777"],
-  ["music_note", "Música", "#dc2626"],
-  ["play_circle", "Vídeos", "#7c3aed"],
-  ["map", "Mapas", "#059669"],
-  ["partly_cloudy_day", "Tempo", "#0284c7"],
-  ["schedule", "Relógio", "#111827"],
-  ["calculate", "Calculadora", "#ea580c"],
-  ["sticky_note_2", "Notas", "#ca8a04"],
-  ["settings", "Ajustes", "#4b5563"]
+  ["saturno", "system", "#1d4ed8", "Internet"],
+  ["bolsa", "Miau Store", "#16a34a", "Loja"],
+  ["photo_camera", "Câmera", "#374151", "Foto"],
+  ["photo_library", "Fotos", "#db2777", "Foto"],
+  ["music_note", "Música", "#dc2626", "Música"],
+  ["play_circle", "Vídeos", "#7c3aed", "Vídeo"],
+  ["map", "Mapas", "#059669", "Internet"],
+  ["partly_cloudy_day", "Tempo", "#0284c7", "Utilidades"],
+  ["schedule", "Relógio", "#111827", "Utilidades"],
+  ["calculate", "Calculadora", "#ea580c", "Utilidades"],
+  ["sticky_note_2", "Notas", "#ca8a04", "Utilidades"],
+  ["settings", "Ajustes", "#4b5563", "Sistema"],
+  ["call", "Telefone", "#16a34a", "Comunicação"],
+  ["chat", "Mensagens", "#2563eb", "Comunicação"]
 ];
 
-let areaApps = document.getElementById("apps");
-
-listaApps.forEach(function(app) {
+function criarIcone(app) {
   let botao = document.createElement("div");
   botao.className = "app";
+  let desenho = "";
+  if (app[0] == "saturno") {
+    desenho = logoSaturno;
+  } else if (app[0] == "bolsa") {
+    desenho = logoBolsaGato;
+  } else {
+    desenho = "<span class='material-symbols-rounded'>" + app[0] + "</span>";
+  }
   botao.innerHTML =
-    "<div class='icone' style='background:" + app[2] + "'>" +
-    "<span class='material-symbols-rounded'>" + app[0] + "</span>" +
-    "</div>" + app[1];
+    "<div class='icone' style='background:" + app[2] + "'>" + desenho + "</div>" + app[1];
   botao.onclick = function() {
+    gaveta.classList.remove("aberta");
     abrirApp(app[1]);
   };
-  areaApps.appendChild(botao);
+  return botao;
+}
+
+let areaApps = document.getElementById("apps");
+listaApps.slice(0, 12).forEach(function(app) {
+  areaApps.appendChild(criarIcone(app));
 });
 
 let appsGoogle = [
@@ -362,174 +546,112 @@ let appsGoogle = [
   ["YouTube", "youtube", "https://www.youtube.com"],
   ["Gmail", "gmail", "https://mail.google.com"]
 ];
-
 appsGoogle.forEach(function(app) {
   let botao = document.createElement("div");
   botao.className = "app";
   botao.innerHTML =
     "<div class='icone' style='background:white'>" +
-    "<img src='https://cdn.simpleicons.org/" + app[1] + "'>" +
-    "</div>" + app[0];
+    "<img src='https://cdn.simpleicons.org/" + app[1] + "'></div>" + app[0];
   botao.onclick = function() {
     window.open(app[2], "_blank");
   };
   areaApps.appendChild(botao);
 });
 
-let appsDock = [
-  ["call", "Telefone", "#16a34a"],
-  ["chat", "Mensagens", "#2563eb"],
-  ["language", "system", "#2563eb"],
-  ["photo_camera", "Câmera", "#374151"]
-];
+let categorias = ["Todas","Internet","Loja","Foto","Música","Vídeo","Utilidades","Sistema","Comunicação"];
+let areaCategorias = document.getElementById("categorias");
+let areaGaveta = document.getElementById("appsGaveta");
 
-let dock = document.getElementById("dock");
-
-appsDock.forEach(function(app) {
-  let botao = document.createElement("div");
-  botao.className = "app";
-  botao.innerHTML =
-    "<div class='icone' style='background:" + app[2] + "'>" +
-    "<span class='material-symbols-rounded'>" + app[0] + "</span>" +
-    "</div>";
+function mostrarGaveta(categoria) {
+  areaGaveta.innerHTML = "";
+  listaApps.forEach(function(app) {
+    if (categoria == "Todas" || app[3] == categoria) {
+      areaGaveta.appendChild(criarIcone(app));
+    }
+  });
+  document.querySelectorAll(".categoria").forEach(function(botao) {
+    botao.classList.toggle("escolhida", botao.textContent == categoria);
+  });
+}
+categorias.forEach(function(categoria) {
+  let botao = document.createElement("button");
+  botao.className = "categoria";
+  botao.textContent = categoria;
   botao.onclick = function() {
-    abrirApp(app[1]);
+    mostrarGaveta(categoria);
   };
+  areaCategorias.appendChild(botao);
+});
+mostrarGaveta("Todas");
+
+let appsDock = [listaApps[12], listaApps[13], listaApps[0], listaApps[2]];
+let dock = document.getElementById("dock");
+appsDock.forEach(function(app) {
+  let botao = criarIcone(app);
+  botao.lastChild.remove();
   dock.appendChild(botao);
 });
 
 function fecharApp() {
-  janela.style.display = "none";
+  janela.classList.remove("abrindo");
+  janela.classList.add("fechando");
   let camera = document.getElementById("cam");
   if (camera && camera.srcObject) {
     camera.srcObject.getTracks().forEach(function(trilha) {
       trilha.stop();
     });
   }
+  setTimeout(function() {
+    janela.style.display = "none";
+    janela.classList.remove("fechando");
+  }, 240);
 }
 
 function abrirApp(nome) {
   tituloApp.textContent = nome;
   janela.style.display = "flex";
+  janela.classList.remove("abrindo");
+  void janela.offsetWidth;
+  janela.classList.add("abrindo");
 
-  if (nome == "system") {
-    conteudo.innerHTML =
-      "<input id='busca' placeholder='Pesquisar'>" +
-      "<button class='acao' onclick='pesquisar()'>Pesquisar</button>" +
-      "<iframe id='web' src='https://duckduckgo.com'></iframe>";
-  }
-
-  else if (nome == "Miau Store") {
-    conteudo.innerHTML =
-      "<div class='item'><b>Miau Jogo</b>" +
-      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>" +
-      "<div class='item'><b>Miau Desenho</b>" +
-      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>" +
-      "<div class='item'><b>Miau Corrida</b>" +
-      "<button class='acao' onclick='instalar(this)'>Instalar</button></div>";
-  }
-
-  else if (nome == "Câmera") {
-    conteudo.innerHTML =
-      "<video id='cam' autoplay playsinline></video>" +
-      "<button class='acao' onclick='tirarFoto()'>Tirar foto</button>" +
-      "<div id='tirada'></div>";
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(function(stream) {
-        document.getElementById("cam").srcObject = stream;
-      })
-      .catch(function() {
-        conteudo.innerHTML += "<p>Câmera não liberada.</p>";
-      });
-  }
-
+  if (nome == "system") abrirNavegador();
+  else if (nome == "Miau Store") abrirLoja();
+  else if (nome == "Ajustes") abrirAjustes();
+  else if (nome == "Câmera") abrirCamera();
   else if (nome == "Fotos") {
     conteudo.innerHTML =
       "<input type='file' accept='image/*' multiple onchange='mostrarFotos(this)'>" +
       "<div id='galeria'></div>";
   }
-
   else if (nome == "Música") {
     conteudo.innerHTML =
       "<input type='file' accept='audio/*' onchange='tocarMusica(this)'>" +
       "<div id='player'></div>";
   }
-
   else if (nome == "Vídeos") {
     conteudo.innerHTML =
       "<input type='file' accept='video/*' onchange='assistirVideo(this)'>" +
       "<div id='tela'></div>";
   }
-
   else if (nome == "Mapas") {
     conteudo.innerHTML =
       "<iframe src='https://www.openstreetmap.org/export/embed.html?bbox=-42.65%2C-19.55%2C-42.35%2C-19.35&layer=mapnik'></iframe>";
   }
-
-  else if (nome == "Tempo") {
-    conteudo.innerHTML = "Carregando...";
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=-19.47&longitude=-42.54&current=temperature_2m,relative_humidity_2m")
-      .then(function(resposta) {
-        return resposta.json();
-      })
-      .then(function(dados) {
-        conteudo.innerHTML =
-          "<h1>" + dados.current.temperature_2m + "°C</h1>" +
-          "<p>Umidade: " + dados.current.relative_humidity_2m + "%</p>";
-      });
-  }
-
+  else if (nome == "Tempo") abrirTempo();
   else if (nome == "Relógio") {
     conteudo.innerHTML =
       "<h1 id='crono'>00:00</h1>" +
       "<button class='acao' onclick='iniciarCrono()'>Começar</button>" +
       "<button class='acao' onclick='pararCrono()'>Parar</button>";
   }
-
-  else if (nome == "Calculadora") {
-    conteudo.innerHTML =
-      "<div id='visor'></div>" +
-      "<div class='teclas' id='teclasCalc'></div>";
-    let teclas = ["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"];
-    teclas.forEach(function(tecla) {
-      let botao = document.createElement("button");
-      botao.textContent = tecla;
-      botao.onclick = function() {
-        calc(tecla);
-      };
-      document.getElementById("teclasCalc").appendChild(botao);
-    });
-  }
-
+  else if (nome == "Calculadora") abrirTeclas("calc");
+  else if (nome == "Telefone") abrirTeclas("telefone");
   else if (nome == "Notas") {
     conteudo.innerHTML =
       "<textarea id='nota' rows='12'></textarea>" +
       "<button class='acao' onclick='salvarNota(this)'>Salvar</button>";
     document.getElementById("nota").value = localStorage.nota || "";
   }
-
-  else if (nome == "Ajustes") {
-    conteudo.innerHTML =
-      "<button class='acao' onclick='trocarPapel(1)'>Gatinho</button>" +
-      "<button class='acao' onclick='trocarPapel(2)'>Montanha</button>" +
-      "<button class='acao' onclick='trocarPapel(3)'>Praia</button>";
-  }
-
-  else if (nome == "Telefone") {
-    conteudo.innerHTML =
-      "<div id='visor'></div>" +
-      "<div class='teclas' id='teclasTel'></div>";
-    let teclas = ["1","2","3","4","5","6","7","8","9","*","0","#"];
-    teclas.forEach(function(tecla) {
-      let botao = document.createElement("button");
-      botao.textContent = tecla;
-      botao.onclick = function() {
-        discar(tecla);
-      };
-      document.getElementById("teclasTel").appendChild(botao);
-    });
-  }
-
   else if (nome == "Mensagens") {
     conteudo.innerHTML =
       "<div id='conversa'><div class='msg'>Oi! Eu sou o Miau.</div></div>" +
@@ -538,103 +660,100 @@ function abrirApp(nome) {
   }
 }
 
-function instalar(botao) {
-  botao.textContent = "Instalado";
+let historicoWeb = [];
+let posicaoWeb = -1;
+
+function abrirNavegador() {
+  conteudo.innerHTML =
+    "<div class='barraNavegador'>" +
+    "<button onclick='voltarWeb()'>&lt;</button>" +
+    "<button onclick='avancarWeb()'>&gt;</button>" +
+    "<input id='busca' placeholder='Pesquisar ou escrever site'>" +
+    "<button onclick='pesquisar()'>Ir</button>" +
+    "</div>" +
+    "<div id='noticias'></div>" +
+    "<iframe id='web' style='display:none'></iframe>";
+  mostrarNoticias();
 }
 
+function mostrarNoticias() {
+  let caixa = document.getElementById("noticias");
+  caixa.innerHTML = "<h2>Notícias</h2><p>Carregando notícias...</p>";
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=-19.47&longitude=-42.54&current=temperature_2m")
+    .then(function(r) { return r.json(); })
+    .then(function(dados) {
+      caixa.innerHTML =
+        "<h2>Notícias</h2>" +
+        "<div class='noticia'><h3>Tempo em Ipatinga</h3>" +
+        "<p>Agora está fazendo " + dados.current.temperature_2m + "°C.</p></div>" +
+        "<div class='noticia'><h3>MiauOS atualizado</h3>" +
+        "<p>A Miau Store, os Ajustes e a gaveta de aplicações chegaram.</p></div>" +
+        "<div class='noticia'><h3>Gatos</h3>" +
+        "<p>Pesquise gatos no navegador system para ver mais.</p></div>";
+    })
+    .catch(function() {
+      caixa.innerHTML = "<h2>Notícias</h2><div class='noticia'>Sem internet agora.</div>";
+    });
+}
+
+function irParaWeb(endereco) {
+  historicoWeb = historicoWeb.slice(0, posicaoWeb + 1);
+  historicoWeb.push(endereco);
+  posicaoWeb++;
+  mostrarWeb();
+}
+function mostrarWeb() {
+  document.getElementById("noticias").style.display = "none";
+  let web = document.getElementById("web");
+  web.style.display = "block";
+  web.src = historicoWeb[posicaoWeb];
+}
 function pesquisar() {
-  let texto = document.getElementById("busca").value;
-  document.getElementById("web").src =
-    "https://duckduckgo.com/?q=" + encodeURIComponent(texto);
-}
-
-function tirarFoto() {
-  let video = document.getElementById("cam");
-  let canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d").drawImage(video, 0, 0);
-  document.getElementById("tirada").innerHTML =
-    "<img class='foto' src='" + canvas.toDataURL() + "'>";
-}
-
-function mostrarFotos(entrada) {
-  let galeria = document.getElementById("galeria");
-  for (let arquivo of entrada.files) {
-    let imagem = document.createElement("img");
-    imagem.className = "foto";
-    imagem.src = URL.createObjectURL(arquivo);
-    galeria.appendChild(imagem);
-  }
-}
-
-function tocarMusica(entrada) {
-  document.getElementById("player").innerHTML =
-    "<audio controls autoplay src='" + URL.createObjectURL(entrada.files[0]) + "'></audio>";
-}
-
-function assistirVideo(entrada) {
-  document.getElementById("tela").innerHTML =
-    "<video controls autoplay src='" + URL.createObjectURL(entrada.files[0]) + "'></video>";
-}
-
-let tempo = 0;
-let intervaloCrono;
-
-function iniciarCrono() {
-  clearInterval(intervaloCrono);
-  intervaloCrono = setInterval(function() {
-    tempo++;
-    let minutos = String(Math.floor(tempo / 60)).padStart(2, "0");
-    let segundos = String(tempo % 60).padStart(2, "0");
-    document.getElementById("crono").textContent = minutos + ":" + segundos;
-  }, 1000);
-}
-
-function pararCrono() {
-  clearInterval(intervaloCrono);
-}
-
-function calc(tecla) {
-  let visor = document.getElementById("visor");
-  if (tecla == "C") {
-    visor.textContent = "";
-  } else if (tecla == "=") {
-    visor.textContent = eval(visor.textContent);
+  let texto = document.getElementById("busca").value.trim();
+  if (texto == "") return;
+  if (texto.includes(".") && !texto.includes(" ")) {
+    let endereco = texto;
+    if (!endereco.startsWith("http")) endereco = "https://" + endereco;
+    irParaWeb(endereco);
   } else {
-    visor.textContent += tecla;
+    irParaWeb("https://duckduckgo.com/?q=" + encodeURIComponent(texto));
+  }
+}
+function voltarWeb() {
+  if (posicaoWeb > 0) {
+    posicaoWeb--;
+    mostrarWeb();
+  } else {
+    posicaoWeb = -1;
+    document.getElementById("web").style.display = "none";
+    document.getElementById("noticias").style.display = "block";
+  }
+}
+function avancarWeb() {
+  if (posicaoWeb < historicoWeb.length - 1) {
+    posicaoWeb++;
+    mostrarWeb();
   }
 }
 
-function salvarNota(botao) {
-  localStorage.nota = document.getElementById("nota").value;
-  botao.textContent = "Salvo";
-}
-
-function trocarPapel(numero) {
-  let papeis = {
-    1: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200",
-    2: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
-    3: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200"
-  };
-  inicio.style.backgroundImage = "url(" + papeis[numero] + ")";
-  bloqueio.style.backgroundImage = "url(" + papeis[numero] + ")";
-}
-
-function discar(tecla) {
-  document.getElementById("visor").textContent += tecla;
-}
-
-function enviarMsg() {
-  let texto = document.getElementById("texto").value;
-  if (texto == "") {
-    return;
-  }
-  document.getElementById("conversa").innerHTML +=
-    "<div class='msg eu'>" + texto + "</div>" +
-    "<div class='msg'>Miau! Você escreveu: " + texto + "</div>";
-  document.getElementById("texto").value = "";
-}
-</script>
-</body>
-</html>
+function abrirLoja() {
+  let jogos = [
+    "Minecraft","Fortnite","Free Fire","PUBG Mobile","Call of Duty Mobile",
+    "Candy Crush Saga","Subway Surfers","Clash of Clans","Clash Royale",
+    "Brawl Stars","Among Us","Pokémon GO","Genshin Impact","Honkai: Star Rail",
+    "EA FC Mobile","eFootball","Asphalt Legends","Roblox não entra",
+    "Geometry Dash","Terraria","Stardew Valley","Monopoly GO","Royal Match",
+    "Gardenscapes","Homescapes","8 Ball Pool","Ludo King","Carrom Pool",
+    "Dream League Soccer","Shadow Fight 4","Mortal Kombat Mobile",
+    "League of Legends: Wild Rift","Mobile Legends","Arena Breakout",
+    "Delta Force Mobile","Stumble Guys","Fall Guys Mobile","Sonic Dash",
+    "Angry Birds 2","Plants vs. Zombies 2","Fruit Ninja","Jetpack Joyride"
+  ];
+  jogos = jogos.filter(function(jogo) {
+    return jogo != "Roblox não entra";
+  });
+  conteudo.innerHTML = "<h2>Jogos famosos</h2>";
+  jogos.forEach(function(jogo) {
+    conteudo.innerHTML +=
+      "<div class='item'><b>🎮 " + jogo + "</b>" +
+      "<button class='acao'
