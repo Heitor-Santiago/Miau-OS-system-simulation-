@@ -1,360 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MiauOS</title>
 <style>
-  body{margin:0;font-family:Arial;background:#a8d8ff;height:100vh;overflow:hidden}
-  #bloqueio{text-align:center;color:white;padding-top:110px}
-  #horaGrande{font-size:75px;font-weight:bold}
-  #inicio{display:none}
-  #barra{display:flex;justify-content:space-between;padding:8px 14px;color:white;font-size:14px;font-weight:bold;position:relative;z-index:30}
-  #aplicacoes{padding:16px 10px;text-align:center}
-  .app{display:inline-block;width:72px;margin:12px 4px;font-size:42px;vertical-align:top}
-  .app p{font-size:12px;margin:3px 0;color:#123}
-  #fixadas{position:fixed;bottom:64px;left:12px;right:12px;background:rgba(255,255,255,0.45);border-radius:28px;display:flex;justify-content:space-around;padding:10px 4px;z-index:5}
-  .fixada{text-align:center;font-size:36px;width:60px}
-  .fixada p{font-size:11px;margin:2px 0;color:#123}
-  .logoSystem{background:#cdeaff;border-radius:14px;width:52px;height:52px;line-height:52px;margin:auto;font-size:34px}
-  .logoMiau{background:white;border-radius:14px;width:52px;height:52px;line-height:52px;margin:auto;font-size:32px}
-  #botoes{position:fixed;bottom:0;left:0;right:0;height:52px;background:rgba(20,30,60,0.92);display:none;justify-content:space-around;align-items:center;color:white;font-size:24px;z-index:100}
-  #botoes span{padding:8px 30px}
-  .tela{position:fixed;top:38px;bottom:52px;left:0;right:0;display:none;z-index:25;overflow-y:auto;box-sizing:border-box}
-  /* cortina / segunda parte da barra de estado */
-  #cortina{position:fixed;top:-110%;left:0;width:100%;max-height:92%;background:rgba(20,30,60,0.94);color:white;border-radius:0 0 28px 28px;padding:44px 20px 20px;box-sizing:border-box;transition:top 0.4s;z-index:60;overflow-y:auto}
-  #cortinaTopo{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
-  #horaCortina{font-size:44px;font-weight:bold}
-  #dataCortina{font-size:15px;opacity:0.85}
-  #bateriaCortina{background:rgba(255,255,255,0.18);border-radius:20px;padding:8px 14px}
-  .atalho{display:inline-block;width:70px;margin:8px 4px;text-align:center;font-size:30px;background:rgba(255,255,255,0.15);border-radius:20px;padding:12px 0}
-  .atalho p{font-size:11px;margin:4px 0}
-  .ligado{background:#4da3ff}
-  input[type=range]{width:100%}
-  .notificacao{display:flex;gap:12px;background:rgba(255,255,255,0.14);border-radius:20px;padding:14px;margin:10px 0}
-  .notificacao span{font-size:30px}
-  .notificacao p{margin:3px 0 0;opacity:0.85;font-size:14px}
-  .notificacao i{margin-left:auto;font-style:normal;opacity:0.7;font-size:12px}
-  /* aplicações abertas */
-  #abertas{position:fixed;inset:0;background:rgba(20,30,60,0.94);color:white;display:none;padding:60px 24px;z-index:50}
-  .aberta{background:rgba(255,255,255,0.15);border-radius:20px;padding:18px;margin:14px 0;font-size:20px}
-  /* todas as aplicações */
-  #todasApps{background:rgba(240,248,255,0.97);padding:16px 10px 24px;text-align:center;z-index:24}
-  .pesquisa{display:block;width:92%;margin:10px auto 16px;padding:14px 20px;border:none;border-radius:30px;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,0.12);box-sizing:border-box}
-  /* system */
-  #navegador{background:#f4f8ff;padding-bottom:80px}
-  #janelasTopo{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:white}
-  .janelaTopo{background:#e3f0ff;border-radius:14px;padding:9px 14px;font-size:14px;white-space:nowrap}
-  .noticia{background:white;border-radius:18px;margin:12px 16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-  .noticia p{color:#667;margin:6px 0 0;font-size:13px}
-  #barraLink{position:fixed;bottom:52px;left:0;right:0;background:white;display:none;align-items:center;gap:4px;padding:9px 10px;box-shadow:0 -2px 10px rgba(0,0,0,0.12);z-index:26}
-  #barraLink button{border:none;background:none;font-size:22px;padding:4px 5px}
-  #link{flex:1;background:#eef3fa;border:none;border-radius:24px;padding:11px 16px;font-size:14px;min-width:0}
-  /* Miau Store */
-  #loja{background:#fff8f0;padding-bottom:84px}
-  #lojaTitulo{margin:6px 18px;color:#543}
-  .lojaApp{display:flex;align-items:center;gap:14px;background:white;border-radius:18px;margin:10px 14px;padding:14px}
-  .lojaLogo{font-size:42px;background:#ffe9d6;border-radius:16px;width:62px;height:62px;line-height:62px;text-align:center}
-  .lojaNome{flex:1;font-size:17px}
-  .lojaNome p{margin:3px 0;color:#887;font-size:13px}
-  .instalar{background:#ff8c42;color:white;border:none;border-radius:22px;padding:10px 18px;font-size:15px;font-weight:bold}
-  #lojaBaixo{position:fixed;bottom:52px;left:0;right:0;background:white;display:none;justify-content:space-around;padding:8px 2px;box-shadow:0 -2px 10px rgba(0,0,0,0.12);z-index:26;text-align:center}
-  #lojaBaixo div{font-size:24px;width:64px}
-  #lojaBaixo p{font-size:10px;margin:2px 0;color:#543}
-  /* ajustes */
-  #ajustes{background:#f4f6fa;padding-bottom:20px}
-  #ajustesTitulo{margin:18px;font-size:28px;color:#123}
-  .secao{margin:20px 18px 6px;color:#778;font-size:14px;font-weight:bold}
-  .ajusteItem{display:flex;align-items:center;gap:14px;background:white;margin:6px 14px;padding:15px 16px;border-radius:16px;font-size:17px}
-  .ajusteItem span{font-size:24px;width:34px;text-align:center}
-  .ajusteItem b{flex:1;font-weight:normal}
-  .ajusteItem i{color:#bbb;font-style:normal}
-  #ajusteAberto{background:#f4f6fa;z-index:28;padding:18px}
-  .opcao{display:flex;align-items:center;background:white;border-radius:16px;padding:16px;margin:10px 0;font-size:17px}
-  .opcao b{flex:1;font-weight:normal}
-  .interruptor{width:52px;height:30px;background:#ccc;border-radius:20px;position:relative}
-  .interruptor::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;background:white;border-radius:50%;transition:left 0.2s}
-  .interruptor.ligado{background:#4da3ff}
-  .interruptor.ligado::after{left:25px}
-  /* aplicações do Google e instaladas */
-  #telaApp{background:white}
-  #appTopo{display:flex;align-items:center;gap:12px;padding:16px;font-size:22px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-  #appConteudo{padding:16px}
-  .cartao{background:#f4f6fa;border-radius:18px;padding:18px;margin:12px 0;font-size:17px}
-  .cartao p{color:#778;margin:6px 0 0;font-size:14px}
-  .video{background:#222;color:white;border-radius:18px;padding:44px 18px;margin:12px 0;text-align:center;font-size:44px}
-  .foto{display:inline-block;width:31%;height:96px;margin:1%;border-radius:14px;font-size:40px;text-align:center;line-height:96px;vertical-align:top}
-  .email{display:flex;gap:14px;padding:16px 4px;border-bottom:1px solid #eee;font-size:16px}
-  .email p{color:#778;margin:3px 0;font-size:14px}
-  /* câmera */
-  #camera{background:black;overflow:hidden}
-  #vista{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  #vistaFalsa{position:absolute;inset:0;background:linear-gradient(#a8d8ff 55%,#8fd18a 55%);text-align:center}
-  #vistaFalsa div{font-size:110px;margin-top:150px}
-  #flashTela{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
-  #cameraTopo{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px 20px;color:white;font-size:26px}
-  #modos{position:absolute;bottom:118px;left:0;right:0;text-align:center;color:white}
-  #modos span{margin:0 14px;opacity:0.7}
-  #modos .modoLigado{opacity:1;font-weight:bold;color:#ffd54d}
-  #cameraBaixo{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;padding:22px 10px}
-  #ultimaFoto{width:52px;height:52px;border-radius:14px;background:#ffe0ec;border:2px solid white;font-size:30px;text-align:center;line-height:52px;overflow:hidden}
-  #ultimaFoto img{width:100%;height:100%;object-fit:cover}
-  #tirarFoto{width:78px;height:78px;border-radius:50%;background:white;border:5px solid rgba(255,255,255,0.45)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;overflow:hidden}
+#bloqueio{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;display:flex;flex-direction:column;align-items:center;padding:24px;text-shadow:0 2px 10px #000;z-index:10;touch-action:none}
+#status{width:100%;display:flex;justify-content:space-between;font-size:15px;font-weight:bold}
+#data{margin-top:70px;font-size:20px}
+#horaGrande{font-size:84px;font-weight:bold}
+#desliza{margin-top:auto;font-size:18px;animation:sobe 1.2s infinite alternate}
+@keyframes sobe{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+#inicio{display:none;position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200') center/cover;padding:18px}
+#pesquisa{background:rgba(255,255,255,.9);color:#555;border-radius:28px;padding:14px 20px;margin:34px 0 26px;font-size:17px}
+#apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px;text-align:center}
+.app{cursor:pointer;font-size:14px;text-shadow:0 1px 6px #000}
+.icone{width:62px;height:62px;margin:0 auto 6px;background:rgba(255,255,255,.92);border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:32px}
+#dock{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(255,255,255,.35);border-radius:28px;padding:12px;display:flex;justify-content:space-around}
+#janela{display:none;position:fixed;inset:0;background:#f4f4f8;color:#111;padding:24px;z-index:20}
+#voltar{background:#6c4bd8;color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:16px;margin-bottom:24px}
+#tituloApp{font-size:34px;margin-bottom:12px}
 </style>
 </head>
 <body>
 
 <div id="bloqueio">
+  <div id="status"><span id="horaPequena">00:00</span><span>📶 🔋</span></div>
+  <div id="data">MiauOS</div>
   <div id="horaGrande">00:00</div>
-  <p>🐱 MiauOS</p>
-  <p>⬆️ Desliza pra cima</p>
+  <div id="desliza">⬆️ Desliza pra cima pra desbloquear</div>
 </div>
 
 <div id="inicio">
-  <div id="barra">
-    <span id="horaPequena">00:00</span>
-    <span id="data"></span>
-    <span>🔔 📶 <span id="bateria">🔋</span></span>
-  </div>
-  <div id="aplicacoes"></div>
-  <div id="fixadas">
-    <div class="fixada" onclick="abrirApp('YouTube')">▶️<p>YouTube</p></div>
-    <div class="fixada" onclick="abrirSystem()"><div class="logoSystem">🪐</div><p>system</p></div>
-    <div class="fixada" onclick="abrirApp('Google Fotos')">🌼<p>Fotos</p></div>
-    <div class="fixada" onclick="abrirLoja()"><div class="logoMiau">🛍️</div><p>Miau Store</p></div>
-    <div class="fixada" onclick="abrirApp('Gmail')">✉️<p>Gmail</p></div>
-  </div>
+  <div id="status"><span id="horaInicio">00:00</span><span>📶 🔋</span></div>
+  <div id="pesquisa">🔍 Pesquisar no MiauOS</div>
+  <div id="apps"></div>
+  <div id="dock"></div>
 </div>
 
-<!-- TODAS AS APLICAÇÕES -->
-<div id="todasApps" class="tela">
-  <input class="pesquisa" placeholder="🔍 Pesquisar aplicações" oninput="filtrarApps(this.value)">
-  <div id="gradeApps"></div>
-  <p style="color:#778">⬇️ Desliza pra baixo pra fechar</p>
-</div>
-
-<!-- SYSTEM -->
-<div id="navegador" class="tela">
-  <div id="janelasTopo">
-    <span class="janelaTopo">🪐 system ✕</span>
-    <span class="janelaTopo">🐱 Notícias ✕</span>
-    <span class="janelaTopo">＋</span>
-  </div>
-  <div style="text-align:center;font-size:64px;margin-top:44px">🪐</div>
-  <div style="text-align:center;font-size:26px;color:#247">system</div>
-  <input class="pesquisa" placeholder="🔍 Pesquisar no system">
-  <div class="noticia"><b>🐱 Gatinho vira prefeito da cidade</b><p>Miau Notícias • agora mesmo</p></div>
-  <div class="noticia"><b>🪐 Saturno aparece grandão no céu hoje</b><p>Espaço Miau • há 1 hora</p></div>
-  <div class="noticia"><b>🎮 Novo jogo de gatinhos é lançado</b><p>Games Miau • há 2 horas</p></div>
-</div>
-<div id="barraLink">
-  <button>&lt;</button><button>&gt;</button>
-  <input id="link" placeholder="Pesquisar ou escrever link">
-  <span style="font-size:28px">🐱</span>
-  <button>⚙️</button>
-</div>
-
-<!-- MIAU STORE -->
-<div id="loja" class="tela">
-  <input class="pesquisa" placeholder="🔍 Pesquisar aplicações" oninput="pesquisarLoja(this.value)">
-  <h3 id="lojaTitulo">⭐ Recomendadas pra você</h3>
-  <div id="listaLoja"></div>
-</div>
-<div id="lojaBaixo">
-  <div onclick="mostrarLoja('todas')">🏠<p>Início</p></div>
-  <div onclick="mostrarLoja('jogadas')">🏆<p>Mais jogadas</p></div>
-  <div onclick="mostrarLoja('jogos')">🎮<p>Jogos</p></div>
-  <div>⚙️<p>Ajustes</p></div>
-  <div>🐱<p>Perfil</p></div>
-</div>
-
-<!-- AJUSTES -->
-<div id="ajustes" class="tela">
-  <div id="ajustesTitulo">⚙️ Ajustes</div>
-  <div id="listaAjustes"></div>
-</div>
-<div id="ajusteAberto" class="tela">
-  <div style="font-size:26px" onclick="ajusteAberto.style.display='none'">&lt;</div>
-  <h2 id="ajusteNome">Ajuste</h2>
-  <div id="ajusteOpcoes"></div>
-</div>
-
-<!-- APLICAÇÕES DO GOOGLE E INSTALADAS -->
-<div id="telaApp" class="tela">
-  <div id="appTopo"><span id="appLogo"></span><span id="appNome"></span></div>
-  <div id="appConteudo"></div>
-</div>
-
-<!-- CÂMERA -->
-<div id="camera" class="tela">
-  <div id="vistaFalsa"><div>🐱</div></div>
-  <video id="vista" autoplay playsinline style="display:none"></video>
-  <div id="flashTela"></div>
-  <div id="cameraTopo">
-    <span id="botaoFlash" onclick="ligarFlash()">⚡</span><span>⏱️</span><span>⚙️</span>
-  </div>
-  <div id="modos">
-    <span onclick="trocarModo(this)">Vídeo</span>
-    <span class="modoLigado" onclick="trocarModo(this)">Foto</span>
-    <span onclick="trocarModo(this)">Retrato</span>
-  </div>
-  <div id="cameraBaixo">
-    <div id="ultimaFoto" onclick="fecharCamera();abrirApp('Google Fotos')">🌼</div>
-    <button id="tirarFoto" onclick="fotografar()"></button>
-    <span style="font-size:36px;color:white" onclick="trocarCamera()">🔄</span>
-  </div>
-</div>
-
-<!-- APLICAÇÕES ABERTAS -->
-<div id="abertas">
-  <h2>Aplicações abertas</h2>
-  <div class="aberta" onclick="abertas.style.display='none';abrirSystem()">🪐 system</div>
-  <div class="aberta" onclick="abertas.style.display='none';abrirLoja()">🛍️ Miau Store</div>
-  <div class="aberta" onclick="abertas.style.display='none';abrirApp('YouTube')">▶️ YouTube</div>
-</div>
-
-<!-- CORTINA: SEGUNDA PARTE DA BARRA DE ESTADO -->
-<div id="cortina">
-  <div id="cortinaTopo">
-    <div>
-      <div id="horaCortina">00:00</div>
-      <div id="dataCortina"></div>
-    </div>
-    <div id="bateriaCortina">🔋 --%</div>
-  </div>
-  <div style="text-align:center">
-    <div class="atalho ligado" onclick="this.classList.toggle('ligado')">📶<p>Wi-Fi</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">🛜<p>Bluetooth</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">🔕<p>Não incomodar</p></div>
-    <div class="atalho" onclick="cortina.style.top='-110%';abrirAjustes()">⚙️<p>Ajustes</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">🔦<p>Lanterna</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">✈️<p>Modo avião</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">🌙<p>Modo noturno</p></div>
-    <div class="atalho" onclick="this.classList.toggle('ligado')">📍<p>Localização</p></div>
-  </div>
-  <p>☀️ Brilho</p>
-  <input type="range" min="30" max="100" value="100" oninput="document.body.style.filter='brightness('+this.value+'%)'">
-  <p>🔊 Volume <span id="volNumero">50</span></p>
-  <input type="range" min="0" max="100" value="50" oninput="volNumero.innerText=this.value">
-  <div class="notificacao"><span>🛍️</span><div><b>Miau Store</b><p>Sua aplicação foi instalada! 🐱</p></div><i>agora</i></div>
-  <div class="notificacao"><span>✉️</span><div><b>Gmail</b><p>Você tem um e-mail novo</p></div><i>há 5 min</i></div>
-  <div class="notificacao"><span>🪐</span><div><b>system</b><p>Saturno aparece grandão no céu hoje</p></div><i>há 1 hora</i></div>
-  <div class="notificacao"><span>▶️</span><div><b>YouTube</b><p>Vídeo novo: gatinho brincando com caixa</p></div><i>há 2 horas</i></div>
-  <p style="text-align:center">⬆️ Desliza pra cima pra fechar</p>
-</div>
-
-<!-- BOTÕES < O III: aparecem em todo lugar -->
-<div id="botoes">
-  <span onclick="voltar()">&lt;</span>
-  <span onclick="sair()">O</span>
-  <span onclick="abertas.style.display='block'">III</span>
+<div id="janela">
+  <button id="voltar" onclick="fecharApp()">⬅️ Voltar</button>
+  <div id="tituloApp"></div>
+  <p>Você abriu este aplicativo do MiauOS 😸</p>
 </div>
 
 <script>
-  // relógio, data e bateria
-  function relogio(){
-    let a=new Date();
-    let hora=String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0');
-    horaGrande.innerText=hora; horaPequena.innerText=hora; horaCortina.innerText=hora;
-    data.innerText=a.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
-    dataCortina.innerText=a.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  }
-  relogio(); setInterval(relogio,1000);
-  if(navigator.getBattery) navigator.getBattery().then(b=>{
-    let mostrar=()=>{ bateria.innerText='🔋'+Math.round(b.level*100)+'%';
-                      bateriaCortina.innerText='🔋 '+Math.round(b.level*100)+'%'; };
-    mostrar(); b.onlevelchange=mostrar;
-  });
+function relogio(){
+  let d=new Date();
+  let h=String(d.getHours()).padStart(2,'0');
+  let m=String(d.getMinutes()).padStart(2,'0');
+  let hora=h+':'+m;
+  document.getElementById('horaGrande').textContent=hora;
+  document.getElementById('horaPequena').textContent=hora;
+  document.getElementById('horaInicio').textContent=hora;
+  let dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  document.getElementById('data').textContent=dias[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1);
+}
+relogio();
+setInterval(relogio,1000);
 
-  // aplicações do ecrã inicial e de todas as aplicações
-  let apps=[
-    ['🔍','Google',"abrirApp('Google')"],['🌐','Chrome',"abrirApp('Chrome')"],
-    ['🪐','system','abrirSystem()'],['▶️','YouTube',"abrirApp('YouTube')"],
-    ['🛍️','Miau Store','abrirLoja()'],['⚙️','Ajustes','abrirAjustes()'],
-    ['✉️','Gmail',"abrirApp('Gmail')"],['🌼','Google Fotos',"abrirApp('Google Fotos')"],
-    ['📷','Câmera','abrirCamera()'],['🎵','YouTube Música',"abrirApp('YouTube Música')"],
-    ['📅','Calendário',"abrirApp('Calendário')"],['🕐','Relógio',"abrirApp('Relógio')"],
-    ['☀️','Clima',"abrirApp('Clima')"]
-  ];
-  let icone=([logo,nome,acao])=>{
-    let desenho = nome=='system' ? '<div class="logoSystem">🪐</div>'
-                : nome=='Miau Store' ? '<div class="logoMiau">🛍️</div>' : logo;
-    return `<div class="app" onclick="fecharTodas();${acao}">${desenho}<p>${nome}</p></div>`;
-  };
-  aplicacoes.innerHTML=apps.slice(0,12).map(icone).join('');
-  gradeApps.innerHTML=apps.map(icone).join('')+
-    icone(['🐱','Miau Cat',"abrirApp('Miau Cat')"])+
-    icone(['🏎️','Corrida Miau',"abrirApp('Corrida Miau')"])+
-    icone(['🎨','Desenho Miau',"abrirApp('Desenho Miau')"]);
-  function filtrarApps(texto){
-    texto=texto.toLowerCase();
-    document.querySelectorAll('#gradeApps .app').forEach(app=>{
-      app.style.display=app.innerText.toLowerCase().includes(texto)?'inline-block':'none';
-    });
-  }
-  function abrirTodas(){ todasApps.style.display='block'; }
-  function fecharTodas(){ todasApps.style.display='none'; }
+let y=0;
+let b=document.getElementById('bloqueio');
+function desbloquear(){
+  b.style.display='none';
+  document.getElementById('inicio').style.display='block';
+}
+b.addEventListener('touchstart',e=>y=e.touches[0].clientY);
+b.addEventListener('touchend',e=>{if(y-e.changedTouches[0].clientY>50)desbloquear()});
+b.addEventListener('mousedown',e=>y=e.clientY);
+b.addEventListener('mouseup',e=>{if(y-e.clientY>50)desbloquear()});
 
-  // system
-  function abrirSystem(){ navegador.style.display='block'; barraLink.style.display='flex'; }
-  function fecharSystem(){ navegador.style.display='none'; barraLink.style.display='none'; }
+let aplicativos=[
+['🪐','system'],['🛍️','Miau Store'],['📷','Câmera'],['🖼️','Fotos'],
+['🎵','Música'],['🎬','Vídeos'],['🗺️','Mapas'],['🌤️','Tempo'],
+['⏰','Relógio'],['🧮','Calculadora'],['📝','Notas'],['⚙️','Ajustes']
+];
+let caixa=document.getElementById('apps');
+aplicativos.forEach(function(app){
+  let div=document.createElement('div');
+  div.className='app';
+  div.innerHTML='<div class="icone">'+app[0]+'</div>'+app[1];
+  div.onclick=function(){abrirApp(app[0]+' '+app[1])};
+  caixa.appendChild(div);
+});
 
-  // Miau Store
-  let appsLoja=[
-    {logo:'🐱',nome:'Miau Cat',tipo:'jogos',jogadas:99},
-    {logo:'🏎️',nome:'Corrida Miau',tipo:'jogos',jogadas:95},
-    {logo:'🧩',nome:'Quebra-Cabeça Gato',tipo:'jogos',jogadas:90},
-    {logo:'🎨',nome:'Desenho Miau',tipo:'apps',jogadas:80},
-    {logo:'🎵',nome:'Música Miau',tipo:'apps',jogadas:85},
-    {logo:'📸',nome:'Câmera Gatinho',tipo:'apps',jogadas:70},
-    {logo:'🐶',nome:'Cachorrinho Feliz',tipo:'jogos',jogadas:75},
-    {logo:'🚀',nome:'Foguete Saturno',tipo:'jogos',jogadas:88}
-  ];
-  function desenharLoja(lista){
-    listaLoja.innerHTML=lista.map(a=>
-      `<div class="lojaApp"><div class="lojaLogo">${a.logo}</div>
-       <div class="lojaNome">${a.nome}<p>⭐⭐⭐⭐⭐ Grátis</p></div>
-       <button class="instalar" onclick="instalar('${a.logo}','${a.nome}',this)">Instalar</button></div>`
-    ).join('') || '<p style="text-align:center">Nenhuma aplicação achada 😿</p>';
-  }
-  function mostrarLoja(qual){
-    if(qual=='jogos'){ lojaTitulo.innerText='🎮 Jogos'; desenharLoja(appsLoja.filter(a=>a.tipo=='jogos')); }
-    else if(qual=='jogadas'){ lojaTitulo.innerText='🏆 Mais jogadas'; desenharLoja([...appsLoja].sort((a,b)=>b.jogadas-a.jogadas)); }
-    else { lojaTitulo.innerText='⭐ Recomendadas pra você'; desenharLoja(appsLoja); }
-  }
-  function pesquisarLoja(texto){
-    texto=texto.toLowerCase().trim();
-    if(!texto){ mostrarLoja('todas'); return; }
-    lojaTitulo.innerText='🔍 Resultados pra "'+texto+'"';
-    let iguais=appsLoja.filter(a=>a.nome.toLowerCase().includes(texto));
-    let semelhantes=appsLoja.filter(a=>!iguais.includes(a) &&
-      texto.split('').some(letra=>a.nome.toLowerCase().includes(letra)));
-    desenharLoja([...iguais,...semelhantes]);
-  }
-  function instalar(logo,nome,botao){
-    botao.innerText='Instalando...';
-    setTimeout(()=>{ botao.innerText='Abrir'; abrirApp(nome,logo); },1200);
-  }
-  function abrirLoja(){ loja.style.display='block'; lojaBaixo.style.display='flex'; mostrarLoja('todas'); }
-  function fecharLoja(){ loja.style.display='none'; lojaBaixo.style.display='none'; }
+let dockApps=[['📞','Telefone'],['💬','Mensagens'],['🪐','system'],['📷','Câmera']];
+let dock=document.getElementById('dock');
+dockApps.forEach(function(app){
+  let div=document.createElement('div');
+  div.className='app';
+  div.innerHTML='<div class="icone">'+app[0]+'</div>';
+  div.onclick=function(){abrirApp(app[0]+' '+app[1])};
+  dock.appendChild(div);
+});
 
-  // ajustes
-  let secoesAjustes=[
-    ['', [['😺','Conta do utilizador']]],
-    ['Telemóvel', [['📱','Sobre o telemóvel'],['📲','Sistema']]],
-    ['Ajustes legais', [['🛜','Wi-Fi'],['📱','Bluetooth']]],
-    ['Atualização', [['📱','Atualização das aplicações']]],
-    ['Ecrã', [['🎨','Tema'],['📲','Ecrã de bloqueio'],['📲','Ecrã inicial'],['🔑','Senha do telemóvel'],['📱','Barra de estado'],['🎨','Fundo e estilo']]],
-    ['Privacidade', [['🚨','Segurança e privacidade'],['📍','Localização'],['🚨','Segurança e emergência']]],
-    ['Serviços', [['📥','Backup'],['G','Conta Google'],['😺','Conta Miau']]],
-    ['Dispositivo', [['🏥','Bem-estar'],['📲','Manutenção de dispositivo'],['🧑‍🧑‍🧒‍🧒','Controle parental']]],
-    ['Acessibilidade', [['🛜','Gestão geral'],['🚹','Acessibilidade']]],
-    ['Outros', [['💡','Dicas para você'],['⚙️','Opções de programador']]]
-  ];
-  listaAjustes.innerHTML=secoesAjustes.map(([secao,itens])=>
-    (secao?`<div class="secao">${secao}</div>`:'')+
-    itens.map(([logo,nome])=>
-      `<div class="ajusteItem" onclick="abrirAjuste('${logo}','${nome}')">
-         <span>${logo}</span><b>${nome}</b><i>›</i></div>`).join('')
-  ).join('');
-  function abrirAjuste(logo,nome){
-    ajusteNome.innerT
+function abrirApp(nome){
+  document.getElementById('tituloApp').textContent=nome;
+  document.getElementById('janela').style.display='block';
+}
+function fecharApp(){
+  document.getElementById('janela').style.display='none';
+}
+</script>
+</body>
+</html>
