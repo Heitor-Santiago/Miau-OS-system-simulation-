@@ -683,3 +683,357 @@ var maisMusicas = [
   '🎵 Correndo Atrás do Laser',
   '🎵 Leite da Tarde',
   '🎵 Janela
+'linear-gradient(160deg,#ff9a9e,#fecfef)',
+  'linear-gradient(160deg,#a18cd1,#fbc2eb)',
+  'linear-gradient(160deg,#84fab0,#8fd3f4)',
+  'linear-gradient(160deg,#fccb90,#d57eeb)',
+  'linear-gradient(160deg,#e0c3fc,#8ec5fc)',
+  'linear-gradient(160deg,#f093fb,#f5576c)',
+  'linear-gradient(160deg,#4facfe,#00f2fe)',
+  'linear-gradient(160deg,#43e97b,#38f9d7)',
+  'linear-gradient(160deg,#fa709a,#fee140)',
+  'linear-gradient(160deg,#30cfd0,#330867)',
+  'linear-gradient(160deg,#667eea,#764ba2)',
+  'linear-gradient(160deg,#ffecd2,#fcb69f)',
+  'linear-gradient(160deg,#ff8a80,#ea80fc)',
+  'linear-gradient(160deg,#82b1ff,#b388ff)',
+  'linear-gradient(160deg,#ccff90,#a7ffeb)',
+  'linear-gradient(160deg,#6c4bd8,#22b573)',
+  'linear-gradient(160deg,#22b573,#6c4bd8)',
+  'linear-gradient(160deg,#ff7eb6,#6c4bd8)',
+  'linear-gradient(160deg,#6c4bd8,#ff7eb6)',
+  'linear-gradient(160deg,#000000,#6c4bd8)'
+];
+var selectedGame = null;
+var calcValue = '0';
+function pad(n){
+  return (n < 10 ? '0' : '') + n;
+}
+function fraseAleatoria(){
+  var numero = Math.floor(Math.random() * frasesDoGatinho.length);
+  return frasesDoGatinho[numero];
+}
+function updateClock(){
+  var now = new Date();
+  var time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var days = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var date = days[now.getDay()] + ', ' + now.getDate() + ' de ' + months[now.getMonth()];
+  document.getElementById('lockTime').textContent = time;
+  document.getElementById('lockDate').textContent = date;
+  document.getElementById('homeClock').textContent = time;
+  document.getElementById('homeDate').textContent
+    document.getElementById('statusTime').textContent = time;
+}
+function showScreen(id){
+  var screens = document.querySelectorAll('.screen');
+  for(var i = 0; i < screens.length; i++){
+    screens[i].classList.remove('active');
+  }
+  document.getElementById(id).classList.add('active');
+}
+function unlock(){
+  showScreen('homeScreen');
+  toast('Bem-vindo ao MiauOS 😸');
+}
+function goHome(){
+  showScreen('homeScreen');
+}
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function buildHome(){
+  var grid = document.getElementById('appsGrid');
+  var dock = document.getElementById('dock');
+  grid.innerHTML = '';
+  dock.innerHTML = '';
+  apps.forEach(function(app){
+    var div = document.createElement('div');
+    div.className = 'appIcon';
+    div.innerHTML = '<div class="icon">' + app.icon + '</div>' + app.name;
+    div.onclick = function(){ openApp(app.id); };
+    grid.appendChild(div);
+  });
+  ['store','messages','camera','music'].forEach(function(id){
+    var app = apps.find(function(a){ return a.id === id; });
+    var div = document.createElement('div');
+    div.className = 'appIcon';
+    div.innerHTML = '<div class="icon">' + app.icon + '</div>';
+    div.onclick = function(){ openApp(app.id); };
+    dock.appendChild(div);
+  });
+  document.getElementById('homeClock').onclick = function(){
+    var numero = Math.floor(Math.random() * papeisExtras.length);
+    document.getElementById('homeScreen').style.background = papeisExtras[numero];
+    toast(fraseAleatoria());
+  };
+}
+function openApp(id){
+  var app = apps.find(function(a){ return a.id === id; });
+  document.getElementById('appTitle').textContent = app.icon + ' ' + app.name;
+  showScreen('appScreen');
+  if(id === 'store') renderStore('');
+  if(id === 'photos') renderPhotos();
+  if(id === 'notes') renderNotes();
+  if(id === 'calc') renderCalc();
+  if(id === 'clock') renderClockApp();
+  if(id === 'music') renderMusic();
+  if(id === 'camera') renderCamera();
+  if(id === 'settings') renderSettings();
+  if(id === 'weather') renderWeather();
+  if(id === 'calendar') renderCalendar();
+  if(id === 'messages') renderMessages();
+  if(id === 'browser') renderBrowser();
+}
+function isInstalled(pkg){
+  return localStorage.getItem('miau_installed_' + pkg) === 'sim';
+}
+function renderStore(search){
+  var body = document.getElementById('appBody');
+  var html = '<input id="storeSearch" placeholder="🔍 Procurar jogo..." value="' + search + '" oninput="renderStore(this.value)">';
+  html += '<div class="card"><b>🐾 Miau Store</b><br><span style="color:#777">Aperte Instalar, autorize, e o jogo baixa no celular de verdade.</span></div>';
+  games.forEach(function(game, i){
+    if(search && game.name.toLowerCase().indexOf(search.toLowerCase()) === -1) return;
+    var installed = isInstalled(game.pkg);
+    html += '<div class="gameCard">';
+    html += '<div class="gameIcon" style="background:' + game.color + '">' + game.icon + '</div>';
+    html += '<div class="gameInfo">';
+    html += '<div class="gameName">' + game.name + '</div>';
+    html += '<div class="gameDesc">' + game.desc + '</div>';
+    html += '<div class="gameStars">' + game.stars + '</div>';
+    html += '</div>';
+    if(installed){
+      html += '<button class="installBtn open" onclick="openGame(' + i + ')">Abrir</button>';
+    }else{
+      html += '<button class="installBtn" onclick="askInstall(' + i + ')">Instalar</button>';
+    }
+    html += '</div>';
+  });
+  body.innerHTML = html;
+  var input = document.getElementById('storeSearch');
+  if(search){
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+}
+  function askInstall(i){
+  selectedGame = games[i];
+  document.getElementById('modalIcon').textContent = selectedGame.icon;
+  document.getElementById('modalTitle').textContent = 'Autorizar a Miau Store?';
+  document.getElementById('modalText').innerHTML =
+    'A Miau Store quer baixar <b>' + selectedGame.name + '</b> no seu celular de verdade.<br><br>' +
+    'Apertando em autorizar, abre a Play Store já na página do jogo pra terminar de instalar.';
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('show');
+}
+function authorizeInstall(){
+  if(!selectedGame) return;
+  localStorage.setItem('miau_installed_' + selectedGame.pkg, 'sim');
+  closeModal();
+  toast('Baixando ' + selectedGame.name + ' 🐾');
+  window.open('https://play.google.com/store/apps/details?id=' + selectedGame.pkg, '_blank');
+  renderStore('');
+}
+function openGame(i){
+  var game = games[i];
+  toast('Abrindo ' + game.name + ' 🎮');
+  window.location.href = 'intent://launch#Intent;package=' + game.pkg + ';end';
+  setTimeout(function(){
+    if(!document.hidden){
+      window.open('https://play.google.com/store/apps/details?id=' + game.pkg, '_blank');
+    }
+  }, 1500);
+}
+function renderPhotos(){
+  var ids = [
+    '1514888286974-6c03e2ca1dba',
+    '1495360010541-f48722b34f7d',
+    '1533738363-b7f9aef128ce',
+    '1573865526739-10659fec78a5',
+    '1592194996308-7b43878e84a6',
+    '1543852786-1cf6624b9987',
+    '1518791841217-8f162f1e1131',
+    '1526336024174-e58f5cdd8e13',
+    '1519052537078-e6302a4968d4'
+  ];
+  var html = '<div class="photoGrid">';
+  ids.forEach(function(id){
+    html += '<img src="https://images.unsplash.com/photo-' + id + '?w=400&h=400&fit=crop">';
+  });
+  html += '</div>';
+  document.getElementById('appBody').innerHTML = html;
+}
+function renderNotes(){
+  var notes = JSON.parse(localStorage.getItem('miau_notes') || '[]');
+  var html = '<textarea id="noteText" rows="3" placeholder="Escreva sua nota..."></textarea>';
+  html += '<button class="bigBtn" onclick="saveNote()">Salvar nota</button><br><br>';
+  if(notes.length === 0){
+    html += '<div class="card">Nenhuma nota ainda 📝</div>';
+  }
+  notes.forEach(function(note, i){
+    html += '<div class="noteItem">' + note + '<br><button class="bigBtn" style="background:#ff5a5a" onclick="deleteNote(' + i + ')">Apagar</button></div>';
+  });
+  document.getElementById('appBody').innerHTML = html;
+}
+function saveNote(){
+ function renderClockApp(){
+  var now = new Date();
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:40px 16px">' +
+    '<div style="font-size:64px;font-weight:bold">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</div>' +
+    '<div style="color:#777">Hora de verdade do seu celular</div></div>' +
+    '<button class="bigBtn" onclick="renderClockApp()">Atualizar hora</button>';
+}
+function renderMusic(){
+  var html = '';
+  maisMusicas.forEach(function(song){
+    html += '<div class="card" onclick="toast(\'Tocando ' + song + '\')" style="cursor:pointer"><b>' + song + '</b><br><span style="color:#777">Toque pra tocar ▶️</span></div>';
+  });
+  document.getElementById('appBody').innerHTML = html;
+}
+function renderCamera(){
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px">' +
+    '<div style="font-size:80px">😸</div>' +
+    '<p style="color:#777">A câmera de verdade abre pelo app Câmera do celular.</p>' +
+    '<button class="bigBtn" onclick="toast(\'📸 Foto tirada! Miau!\')">Tirar foto</button></div>';
+}
+function renderSettings(){
+  var wifi = localStorage.getItem('miau_wifi') !== 'nao';
+  var som = localStorage.getItem('miau_som') !== 'nao';
+  document.getElementById('appBody').innerHTML =
+    '<div class="card">' +
+    '<div style="text-align:center;font-size:64px">😸</div>' +
+    '<div style="text-align:center;font-size:22px;font-weight:bold">MiauOS</div>' +
+    '<div style="text-align:center;color:#777">Versão 1.0, aplicação do gatinho</div>' +
+    '</div>' +
+    '<div class="card">' +
+    '<div class="settingRow"><span>📶 Wi-Fi</span><div class="switch ' + (wifi ? 'on' : '') + '" onclick="toggleSetting(\'wifi\',this)"></div></div>' +
+    '<div class="settingRow"><span>🔊 Som</span><div class="switch ' + (som ? 'on' : '') + '" onclick="toggleSetting(\'som\',this)"></div></div>' +
+    '<div class="settingRow"><span>🔋 Bateria</span><b>100%</b></div>' +
+    '</div>' +
+    '<div class="card"><b>Papel de parede</b><br><br><div class="wallpaperRow">' +
+    '<div style="background:linear-gradient(160deg,#6c4bd8,#ff7eb6)" onclick="setWallpaper(1)"></div>' +
+    '<div style="background:linear-gradient(160deg,#11998e,#38ef7d)" onclick="setWallpaper(2)"></div>' +
+    '<div style="background:linear-gradient(160deg,#f7971e,#ffd200)" onclick="setWallpaper(3)"></div>' +
+    '<div style="background:linear-gradient(160deg,#232526,#414345)" onclick="setWallpaper(4)"></div>' +
+    '</div></div>';
+}
+function toggleSetting(name, el){
+  el.classList.toggle('on');
+  localStorage.setItem('miau_' + name, el.classList.contains('on') ? 'sim' : 'nao');
+}
+function setWallpaper(n){
+  var home = document.getElementById('homeScreen');
+  if(n === 1) home.style.background = 'linear-gradient(160deg,#6c4bd8,#2b1055 55%,#ff7eb6)';
+  if(n === 2) home.style.background = 'linear-gradient(160deg,#11998e,#38ef7d)';
+  if(n === 3) home.style.background = 'linear-gradient(160deg,#f7971e,#ffd200)';
+  if(n === 4) home.style.background = 'linear-gradient(160deg,#232526,#414345)';
+  toast('Papel de parede trocado 🎨');
+}
+function renderWeather(){
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px;background:linear-gradient(160deg,#4facfe,#00f2fe);color:white">' +
+    '<div style="font-size:70px">☀️</div>' +
+    '<div style="font-size:56px;font-weight:bold">28°</div>' +
+    '<div>Ensolarado, bom pra soneca 😸</div></div>' +
+    '<div class="card">🌤️ Amanhã: 27°<br><br>🌧️ Depois: 23° com chuvinha<br><br>☀️ Sábado: 30°</div>';
+}
+function renderCalendar(){
+  var now = new Date();
+  document.getElementById('appBody').innerHTML =
+    '<div class="card" style="text-align:center;padding:36px 16px">' +
+    '<div style="font-size:80px;font-weight:bold;color:#6c4bd8">' + now.getDate() + '</div>' +
+    '<div style="color:#777">Hoje é dia ' + now.getDate() + '/' + (now.getMonth()+1) + '/' + now.getFullYear() + '</div></div>';
+}
+function renderMessages(){
+  document.getElementById('appBody').innerHTML =
+    '<div class
+    function renderBrowser(){
+  var sites = [
+    {nome:'Google', icone:'🔍', url:'https://www.google.com'},
+    {nome:'YouTube', icone:'▶️', url:'https://www.youtube.com'},
+    {nome:'Wikipédia', icone:'📚', url:'https://pt.wikipedia.org'},
+    {nome:'GitHub', icone:'🐙', url:'https://github.com'},
+    {nome:'PWABuilder', icone:'📦', url:'https://www.pwabuilder.com'},
+    {nome:'Play Store', icone:'🛍️', url:'https://play.google.com/store'},
+    {nome:'Uptodown', icone:'⬇️', url:'https://www.uptodown.com'},
+    {nome:'Scratch', icone:'🐱', url:'https://scratch.mit.edu'}
+  ];
+  var html = '';
+  html += '<div style="display:flex;gap:8px;margin-bottom:14px">';
+  html += '<input id="internetBusca" placeholder="🔍 Procurar na internet..." style="flex:1" onkeydown="if(event.key===\'Enter\')buscarInternet()">';
+  html += '<button onclick="buscarInternet()" style="border:none;background:#6c4bd8;color:white;padding:0 20px;border-radius:14px;font-size:20px;cursor:pointer">➜</button>';
+  html += '</div>';
+  html += '<div class="card"><b>⭐ Sites favoritos</b></div>';
+  html += '<div class="siteGrid">';
+  sites.forEach(function(site){
+    html += '<div class="siteIcon" onclick="abrirSite(\'' + site.url + '\')">';
+    html += '<div>' + site.icone + '</div>';
+    html += site.nome;
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<button class="bigBtn" onclick="procurarGatinhos()">🐱 Procurar gatinhos</button>';
+  html += '<button class="bigBtn" onclick="procurarJogos()">🎮 Procurar jogos de gatinho</button>';
+  html += '<button class="
+      html += '<br><br><div id="internetTela"></div>';
+  document.getElementById('appBody').innerHTML = html;
+  mostrarSiteDentro('https://pt.wikipedia.org/wiki/Gato', 'Wikipédia: Gato 🐱');
+}
+function buscarInternet(){
+  var texto = document.getElementById('internetBusca').value.trim();
+  if(!texto){
+    toast('Escreve alguma coisa pra procurar 🔍');
+    return;
+  }
+  if(texto.indexOf('.') > -1 && texto.indexOf(' ') === -1){
+    var endereco = texto;
+    if(endereco.indexOf('http') !== 0){
+      endereco = 'https://' + endereco;
+    }
+    abrirSite(endereco);
+    return;
+  }
+  toast('Procurando: ' + texto + ' 🔍');
+  window.open('https://www.google.com/search?q=' + encodeURIComponent(texto), '_blank');
+}
+function abrirSite(url){
+  toast('Abrindo site 🌐');
+  window.open(url, '_blank');
+}
+function mostrarSiteDentro(url, titulo){
+  var tela = document.getElementById('internetTela');
+  if(!tela) return;
+  tela.innerHTML =
+    '<div class="card" style="padding:10px">' +
+    '<b>' + titulo + '</b>' +
+    '<iframe src="' + url + '" style="width:100%;height:420px;border:none;border-radius:14px;margin-top:10px;background:white"></iframe>' +
+    '<button class="bigBtn" onclick="abrirSite(\'' + url + '\')">Abrir em tela cheia 🌐</button>' +
+    '</div>';
+}
+function procurarGatinhos(){
+  window.open('https://www.google.com/search?q=gatinhos+fofos', '_blank');
+}
+function procurarJogos(){
+  window.open('https://www.google.com/search?q=jogos+de+gatinho', '_blank');
+}
+function procurarMiauOS(){
+  window.open('https://www.google.com/search?q=MiauOS', '_blank');
+}
+// MiauOS, aplicação feita pelo Heitor
+// Com a Miau Store que baixa de verdade
+// Autorizando antes de baixar
+// Com a Internet de verdade
+// 1.000 linhas! 1.000 linhas! 😸
+buildHome();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
