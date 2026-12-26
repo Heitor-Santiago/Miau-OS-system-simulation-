@@ -360,3 +360,188 @@ let listaApps = [
       })
       .catch(function() {
         conteudo.innerHTML += "<p>Câmera não liberada.</p>";
+      });
+  }
+
+  else if (nome == "Fotos") {
+    conteudo.innerHTML =
+      "<input type='file' accept='image/*' multiple onchange='mostrarFotos(this)'>" +
+      "<div id='galeria'></div>";
+  }
+
+  else if (nome == "Música") {
+    conteudo.innerHTML =
+      "<input type='file' accept='audio/*' onchange='tocarMusica(this)'>" +
+      "<div id='player'></div>";
+  }
+
+  else if (nome == "Vídeos") {
+    conteudo.innerHTML =
+      "<input type='file' accept='video/*' onchange='assistirVideo(this)'>" +
+      "<div id='tela'></div>";
+  }
+
+  else if (nome == "Mapas") {
+    conteudo.innerHTML =
+      "<iframe src='https://www.openstreetmap.org/export/embed.html?bbox=-42.65%2C-19.55%2C-42.35%2C-19.35&layer=mapnik'></iframe>";
+  }
+
+  else if (nome == "Tempo") {
+    conteudo.innerHTML = "Carregando...";
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=-19.47&longitude=-42.54&current=temperature_2m,relative_humidity_2m")
+      .then(function(resposta) {
+        return resposta.json();
+      })
+      .then(function(dados) {
+        conteudo.innerHTML =
+          "<h1>" + dados.current.temperature_2m + "°C</h1>" +
+          "<p>Umidade: " + dados.current.relative_humidity_2m + "%</p>";
+      });
+  }
+
+  else if (nome == "Relógio") {
+    conteudo.innerHTML =
+      "<h1 id='crono'>00:00</h1>" +
+      "<button class='acao' onclick='iniciarCrono()'>Começar</button>" +
+      "<button class='acao' onclick='pararCrono()'>Parar</button>";
+  }
+
+  else if (nome == "Calculadora") {
+    let teclas = ["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+","C"];
+    let botoes = "";
+    teclas.forEach(function(tecla) {
+      botoes += "<button onclick=\"calc('" + tecla + "')\">" + tecla + "</button>";
+    });
+    conteudo.innerHTML =
+      "<div id='visor'></div>" +
+      "<div class='teclas'>" + botoes + "</div>";
+  }
+
+  else if (nome == "Notas") {
+    conteudo.innerHTML =
+      "<textarea id='nota' rows='12'></textarea>" +
+      "<button class='acao' onclick='salvarNota(this)'>Salvar</button>";
+    document.getElementById("nota").value = localStorage.nota || "";
+  }
+
+  else if (nome == "Ajustes") {
+    conteudo.innerHTML =
+      "<button class='acao' onclick='trocarPapel(1)'>Gatinho</button>" +
+      "<button class='acao' onclick='trocarPapel(2)'>Montanha</button>" +
+      "<button class='acao' onclick='trocarPapel(3)'>Praia</button>";
+  }
+
+  else if (nome == "Telefone") {
+    let teclas = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+    let botoes = "";
+    teclas.forEach(function(tecla) {
+      botoes += "<button onclick=\"discar('" + tecla + "')\">" + tecla + "</button>";
+    });
+    conteudo.innerHTML =
+      "<div id='visor'></div>" +
+      "<div class='teclas'>" + botoes + "</div>";
+  }
+
+  else if (nome == "Mensagens") {
+    conteudo.innerHTML =
+      "<div id='conversa'><div class='msg'>Oi! Eu sou o Miau.</div></div>" +
+      "<input id='texto' placeholder='Mensagem'>" +
+      "<button class='acao' onclick='enviarMsg()'>Enviar</button>";
+  }
+   }
+   function pesquisar() {
+  let texto = document.getElementById("busca").value;
+  document.getElementById("web").src =
+    "https://duckduckgo.com/?q=" + encodeURIComponent(texto);
+}
+
+function tirarFoto() {
+  let video = document.getElementById("cam");
+  let canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  document.getElementById("tirada").innerHTML =
+    "<img class='foto' src='" + canvas.toDataURL() + "'>";
+}
+
+function mostrarFotos(entrada) {
+  let galeria = document.getElementById("galeria");
+  for (let arquivo of entrada.files) {
+    let imagem = document.createElement("img");
+    imagem.className = "foto";
+    imagem.src = URL.createObjectURL(arquivo);
+    galeria.appendChild(imagem);
+  }
+}
+
+function tocarMusica(entrada) {
+  document.getElementById("player").innerHTML =
+    "<audio controls autoplay src='" + URL.createObjectURL(entrada.files[0]) + "'></audio>";
+}
+
+function assistirVideo(entrada) {
+  document.getElementById("tela").innerHTML =
+    "<video controls autoplay src='" + URL.createObjectURL(entrada.files[0]) + "'></video>";
+}
+
+let tempo = 0;
+let intervaloCrono;
+
+function iniciarCrono() {
+  clearInterval(intervaloCrono);
+  intervaloCrono = setInterval(function() {
+    tempo++;
+    let minutos = String(Math.floor(tempo / 60)).padStart(2, "0");
+    let segundos = String(tempo % 60).padStart(2, "0");
+    document.getElementById("crono").textContent = minutos + ":" + segundos;
+  }, 1000);
+}
+
+function pararCrono() {
+  clearInterval(intervaloCrono);
+}
+
+function calc(tecla) {
+  let visor = document.getElementById("visor");
+  if (tecla == "C") {
+    visor.textContent = "";
+  } else if (tecla == "=") {
+    visor.textContent = eval(visor.textContent);
+  } else {
+    visor.textContent += tecla;
+  }
+}
+
+function salvarNota(botao) {
+  localStorage.nota = document.getElementById("nota").value;
+  botao.textContent = "Salvo";
+}
+
+function trocarPapel(numero) {
+  let papeis = {
+    1: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1200",
+    2: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
+    3: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200"
+  };
+  inicio.style.backgroundImage = "url(" + papeis[numero] + ")";
+  bloqueio.style.backgroundImage = "url(" + papeis[numero] + ")";
+}
+
+function discar(tecla) {
+  document.getElementById("visor").textContent += tecla;
+}
+
+function enviarMsg() {
+  let texto = document.getElementById("texto").value;
+  if (texto == "") {
+    return;
+  }
+  document.getElementById("conversa").innerHTML +=
+    "<div class='msg eu'>" + texto + "</div>" +
+    "<div class='msg'>Miau! Você escreveu: " + texto + "</div>";
+  document.getElementById("texto").value = "";
+}
+</script>
+</body>
+</html>
