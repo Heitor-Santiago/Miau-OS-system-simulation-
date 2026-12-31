@@ -1,9 +1,16 @@
 {
   "name": "MiauOS",
   "short_name": "MiauOS",
+  "description": "MiauOS, o sistema do gatinho",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#6c4bd8",
+  "categories": ["entertainment", "utilities"],
   "icons": [
     {
       "src": "https://wsrv.nl/?url=images.unsplash.com/photo-1514888286974-6c03e2ca1dba&w=192&h=192&fit=cover&output=png",
